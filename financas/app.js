@@ -109,6 +109,7 @@
     [['Condomínio', 480, 8], ['Internet + Telefone', 180, 10], ['Unimed', 300, 12], ['Luz', 180, 25], ['Academia', 100, 10], ['Spotify + Youtube', 40, 10], ['Vaga do carro', 60, 10]].forEach(([nome, valor, d]) => {
       db.contas.push({ id: id(), nome, valor, dia: d, inicio: addMes(m, -5), fim: null });
     });
+    db.contas.push({ id: id(), nome: 'Imposto', valor: 244.8, dia: 10, inicio: addMes(m, -5), fim: null, percentual: 3.06 });
     [['Notebook', 4800, -2, 12], ['Geladeira', 3000, -6, 10], ['Raquete de padel', 1200, -1, 4]].forEach(([descricao, total, o, vezes]) => {
       db.parcelamentos.push({ id: id(), descricao, total, data: `${addMes(m, o)}-14`, vezes });
     });
@@ -157,9 +158,19 @@
   }
   const lancDoMes = (m) => db.lancamentos.filter((l) => mesDe(l.data) === m);
   const contasDoMes = (m) => db.contas.filter((c) => c.inicio <= m && (!c.fim || c.fim >= m)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  // Conta com percentual (ex.: imposto) acompanha o salário do mês.
-  const valorConta = (c, m) => (c.percentual == null ? cents(c.valor) : Math.round(salario(m) * Math.round(Number(c.percentual) * 100) / 10000));
-  const pctTexto = (c) => (oculto ? 'calculado do salário' : `${Number(c.percentual).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% do salário`);
+  // Conta com percentual (ex.: imposto): o total é o salário do mês, ou o valor digitado.
+  // O app não usa vencimento, então dia = DIA_TOTAL marca que `valor` guarda o total digitado.
+  const DIA_TOTAL = 29;
+  const totalDigitado = (c) => c.percentual != null && Number(c.dia) === DIA_TOTAL;
+  const totalConta = (c, m) => (totalDigitado(c) ? cents(c.valor) : salario(m));
+  const aplicaPct = (total, pct) => Math.round(total * pct / 10000);
+  const valorConta = (c, m) => (c.percentual == null ? cents(c.valor) : aplicaPct(totalConta(c, m), cents(c.percentual)));
+  const pctTexto = (c) => {
+    if (oculto) return totalDigitado(c) ? 'calculado do valor total' : 'calculado do salário';
+    return `${Number(c.percentual).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% ${totalDigitado(c) ? `de ${brl(cents(c.valor))}` : 'do salário'}`;
+  };
+  // 100 = 1%.
+  const parsePct = (txt) => { const p = parseMoney(String(txt).replace('%', '')); return p !== null && p <= 10000 ? p : null; };
 
   const normaliza = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
   const ehCredito = (c) => CONTAS_CREDITO.some((n) => normaliza(n) === normaliza(c.nome));
@@ -274,7 +285,8 @@
   }
 
   function vExtrato() {
-    const todos = lancDoMes(ui.mes).sort((a, b) => b.data.localeCompare(a.data));
+    // Do dia mais recente ao mais antigo; no mesmo dia, o último adicionado vem primeiro.
+    const todos = lancDoMes(ui.mes).reverse().sort((a, b) => b.data.localeCompare(a.data) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     const lista = todos.filter((x) => ui.filtro === 'Todos' || x.tag === ui.filtro);
     const chips = ['Todos', 'Entradas', ...TAGS].map((t) => `<button class="chip ${t === ui.filtro ? 'on' : ''}" data-act="filtro" data-tag="${t}" aria-pressed="${t === ui.filtro}">${t}</button>`).join('');
     const sal = salario(ui.mes);
@@ -428,12 +440,30 @@
       ${l ? `<button type="button" class="danger" data-act="apagar-lanc" data-id="${esc(l.id)}">Excluir lançamento</button>` : ''}</form>`);
   }
 
+  function camposImposto(c) {
+    const total = totalConta(c, ui.mes);
+    return `<div class="two"><label class="field">Valor total (R$)<input class="inp" name="total" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${total ? inputMoney(total) : ''}"></label>
+      <label class="field">Porcentagem (%)<input class="inp" name="percentual" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${inputMoney(cents(c.percentual))}"></label></div>
+      <section class="preview" aria-live="polite"><span>Imposto a pagar em ${soMes(ui.mes).toLowerCase()}</span><strong data-prev="imposto"></strong></section>
+      <label class="toggle"><span>Aplicar também aos próximos meses</span><input type="checkbox" name="proximos"></label>`;
+  }
+
+  function atualizaImposto() {
+    const f = $sheet.querySelector('form[data-form=conta]');
+    if (!f || !f.elements.percentual) return;
+    const total = parseMoney(f.elements.total.value);
+    const pct = parsePct(f.elements.percentual.value);
+    f.querySelector('[data-prev=imposto]').textContent = total === null || pct === null ? '—' : brl(aplicaPct(total, pct));
+  }
+
   function sheetConta(c, nome = '') {
     abrirSheet(`<form data-form="conta" data-id="${esc(c?.id || '')}" novalidate>${topoSheet(c ? 'Editar conta' : 'Nova conta')}
       <label class="field">Nome da conta<input class="inp" name="nome" maxlength="60" placeholder="Ex.: academia" value="${esc(c?.nome || nome)}"></label>
-      <label class="field">${c && c.percentual != null ? `Valor (${pctTexto(c)})` : 'Valor (R$)'}<input class="inp" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" ${c && c.percentual != null ? 'readonly' : ''} value="${c ? inputMoney(valorConta(c, ui.mes)) : ''}"></label>      ${c && c.percentual == null ? `<p class="sub">O novo valor vale de ${soMes(ui.mes).toLowerCase()} em diante. Meses já editados mantêm o próprio valor.</p>` : ''}
+      ${c && c.percentual != null ? camposImposto(c) : `<label class="field">Valor (R$)<input class="inp" name="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${c ? inputMoney(valorConta(c, ui.mes)) : ''}"></label>`}
+      ${c && c.percentual == null ? `<p class="sub">O novo valor vale de ${soMes(ui.mes).toLowerCase()} em diante. Meses já editados mantêm o próprio valor.</p>` : ''}
       <button class="btn">Salvar</button>
       ${c ? `<button type="button" class="danger" data-act="apagar-conta" data-id="${esc(c.id)}">Remover a partir deste mês</button>` : ''}</form>`);
+    atualizaImposto();
   }
 
   function sheetParcela() {
@@ -503,14 +533,14 @@
     for (const x of serieConta(c)) {
       if (x.id !== c.id && x.nome !== dados.nome) trocaLinha('contas', await api.atualizar('contas', x.id, dados));
     }
-    if (c.percentual != null || valor === cents(c.valor)) return trocaLinha('contas', await api.atualizar('contas', c.id, dados));
+    if (valor === cents(c.valor)) return trocaLinha('contas', await api.atualizar('contas', c.id, dados));
     if (c.inicio === m) return trocaLinha('contas', await api.atualizar('contas', c.id, { ...dados, valor: valor / 100 }));
 
     const fimOriginal = c.fim;
     trocaLinha('contas', await api.atualizar('contas', c.id, { ...dados, fim: addMes(m, -1) }));
     let nova;
     try {
-      nova = await api.inserir('contas', { ...dados, valor: valor / 100, inicio: m, fim: fimOriginal });
+      nova = await api.inserir('contas', { ...dados, dia: c.dia || 1, valor: valor / 100, inicio: m, fim: fimOriginal });
     } catch (e) {
       trocaLinha('contas', await api.atualizar('contas', c.id, { fim: fimOriginal }));
       throw e;
@@ -521,6 +551,47 @@
       await api.inserir('pagamentos', { mes: p.mes, chave: nova.id });
       await api.apagar('pagamentos', { mes: p.mes, chave: c.id });
       p.chave = nova.id;
+    }
+  }
+
+  // Imposto: total e porcentagem valem só no mês aberto, ou dele em diante se `proximos`.
+  async function salvarImposto(c, nome, total, pct, proximos) {
+    const m = ui.mes;
+    const serie = serieConta(c);
+    for (const x of serie) {
+      if (x.nome !== nome) trocaLinha('contas', await api.atualizar('contas', x.id, { nome }));
+    }
+    // Sem mexer no total, ele continua acompanhando o salário.
+    const digitado = totalDigitado(c) || total !== salario(m);
+    const novo = digitado
+      ? { percentual: pct / 100, valor: total / 100, dia: DIA_TOTAL }
+      : { percentual: pct / 100, valor: Number(c.valor), dia: c.dia || 1 };
+    const igual = pct === cents(c.percentual) && total === totalConta(c, m);
+    if (igual && !proximos) return;
+
+    const antes = { percentual: Number(c.percentual), valor: Number(c.valor), dia: c.dia || 1 };
+    const { inicio, fim } = c;
+    const fimNovo = proximos ? fim : m;
+    const criadas = [];
+    try {
+      if (inicio < m) criadas.push(await api.inserir('contas', { ...novo, nome, inicio: m, fim: fimNovo }));
+      if (!proximos && (!fim || fim > m)) criadas.push(await api.inserir('contas', { ...antes, nome, inicio: addMes(m, 1), fim }));
+      trocaLinha('contas', await api.atualizar('contas', c.id, inicio < m ? { fim: addMes(m, -1) } : { ...novo, fim: fimNovo }));
+    } catch (e) {
+      for (const x of criadas) await api.apagar('contas', { id: x.id });
+      throw e;
+    }
+    db.contas.push(...criadas);
+    if (proximos) {
+      for (const x of serie.filter((y) => y.inicio > m)) trocaLinha('contas', await api.atualizar('contas', x.id, novo));
+    }
+    // Os pagamentos já marcados acompanham o novo trecho.
+    for (const p of db.pagamentos.filter((x) => x.chave === c.id)) {
+      const alvo = criadas.find((x) => x.inicio <= p.mes && (!x.fim || x.fim >= p.mes));
+      if (!alvo) continue;
+      await api.inserir('pagamentos', { mes: p.mes, chave: alvo.id });
+      await api.apagar('pagamentos', { mes: p.mes, chave: c.id });
+      p.chave = alvo.id;
     }
   }
 
@@ -557,9 +628,18 @@
       fecharSheet(); render(); toast('Lançamento salvo.');
     },
     async conta(f) {
-      const valor = parseMoney(f.valor.value);
       const nome = f.nome.value.trim();
       if (!nome) return invalido(f, 'Informe o nome da conta.');
+      if (f.elements.percentual) {
+        const total = parseMoney(f.elements.total.value);
+        const pct = parsePct(f.elements.percentual.value);
+        if (total === null) return invalido(f, 'Informe um valor total válido.');
+        if (pct === null) return invalido(f, 'Informe uma porcentagem de 0 a 100.');
+        await salvarImposto(db.contas.find((x) => String(x.id) === f.dataset.id), nome, total, pct, f.elements.proximos.checked);
+        fecharSheet(); render(); toast('Imposto salvo.');
+        return;
+      }
+      const valor = parseMoney(f.valor.value);
       if (valor === null) return invalido(f, 'Informe um valor válido.');
       const id = f.dataset.id;
       if (id) await salvarConta(db.contas.find((x) => String(x.id) === id), { nome }, valor);
@@ -691,7 +771,7 @@
     if (btn && btn.isConnected) btn.disabled = false;
   });
 
-  $sheet.addEventListener('input', atualizaPrevia);
+  $sheet.addEventListener('input', () => { atualizaPrevia(); atualizaImposto(); });
   $sheet.addEventListener('click', (ev) => { if (ev.target === $sheet) fecharSheet(); });
   $sheet.addEventListener('close', () => { $sheet.innerHTML = ''; });
 
