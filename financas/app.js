@@ -427,7 +427,7 @@
   function fecharSheet() { if ($sheet.open) $sheet.close(); $sheet.innerHTML = ''; }
 
   function sheetLanc(l) {
-    const forma = !l ? 'debito' : ehEntrada(l) ? 'entrada' : l.tipo;
+    const forma = !l ? 'credito' : ehEntrada(l) ? 'entrada' : l.tipo;
     // Entrada só aparece ao editar um lançamento antigo de entrada.
     const formas = [['debito', 'Débito'], ['credito', 'Crédito'], ...(forma === 'entrada' ? [['entrada', 'Entrada']] : [])];
     abrirSheet(`<form data-form="lanc" data-id="${esc(l?.id || '')}" novalidate>${topoSheet(l ? 'Editar lançamento' : 'Novo lançamento')}
