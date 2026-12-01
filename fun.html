@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>" />
   <title>Just for fun! - Fabi Barili</title>
   <script src="/js/analytics.js" async></script>
@@ -18,63 +18,44 @@
   <meta property="og:image" content="https://fabibarili.com/assets/foto.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2" />
-  <link rel="stylesheet" href="css/fun.css?v=10" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
 </head>
-<body class="fun-page fun-inverted">
-  <header class="site-header">
-    <div class="container">
-      <a href="index.html" class="logo">Fabi Barili</a>
-      <div class="header-right">
-        <nav class="nav">
-          <a href="index.html" data-i18n="navPortfolio">← Portfolio</a>
-          <a href="#jogos" data-i18n="navGames">Games</a>
-        </nav>
-        <div class="lang-switch" role="group" aria-label="Idioma / Language">
-          <button type="button" data-lang="pt" aria-pressed="false" aria-label="Português" title="Português"><span aria-hidden="true">🇧🇷</span></button>
-          <button type="button" data-lang="en" aria-pressed="true" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></button>
+<body data-page="fun">
+<div class="site">
+  <header class="top"><div class="bar pad"><a class="logo" href="index.html">Fabi Barili</a></div></header>
+
+  <main class="fun">
+    <section class="funh pad">
+      <div class="funbar">
+        <a class="ln" href="index.html" data-i18n="portfolio">← Portfolio</a>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" class="ln" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+          <button type="button" class="ln" data-lang="pt" aria-pressed="false" aria-label="Português">PT</button>
         </div>
       </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="fun-hero">
-      <div class="container">
-        <div class="fun-intro">
-          <span class="mono-label" data-i18n="label">// side projects</span>
-          <h1 class="fun-title">Just for <span class="hl">fun!</span></h1>
-          <p class="fun-lead" data-i18n="subtitle">Games I make because making games is fun.</p>
-          <div class="fun-text" id="intro"></div>
-          <a href="#jogos" class="btn primary" data-i18n="cta">Games ↓</a>
+      <h1 class="quest" id="fun-title" aria-label="Just for fun!">Just for fun!</h1>
+      <div class="low">
+        <div class="tx">
+          <blockquote class="q" id="quote"></blockquote>
+          <p data-i18n="subtitle">Games I make because making games is fun.</p>
+          <div id="intro"></div>
         </div>
-        <div class="collage" id="photos"></div>
+        <div class="pics" id="photos"></div>
       </div>
     </section>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track" id="ticker"></div>
-    </div>
+    <div class="strip" aria-hidden="true"><div id="ticker"></div></div>
 
-    <section class="fun-section" id="jogos">
-      <div class="container">
-        <div class="fun-head">
-          <h2 data-i18n="gamesTitle">Games</h2>
-        </div>
-        <div class="fun-games" id="games"></div>
-      </div>
+    <section class="dark pad" id="jogos">
+      <div class="hd"><h2><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2L17 17M17 4V17H4"/></svg><span data-i18n="funGames">Games</span></h2></div>
+      <div class="fg" id="games"></div>
+      <footer class="foot"><span>© <span data-year></span> Fabi Barili</span><span data-i18n="footer">made with coffee, wine &amp; curiosity</span></footer>
     </section>
   </main>
+</div>
 
-  <footer class="site-footer">
-    <div class="container fun-footer">
-      <span>© <span id="year"></span> Fabi Barili</span>
-      <span class="mono-label" data-i18n="footer">made with coffee, wine &amp; curiosity</span>
-    </div>
-  </footer>
-
-  <script src="js/fun-data.js?v=14"></script>
-  <script src="js/fun.js?v=13"></script>
+  <script src="js/fun-data.js?v=20"></script>
+  <script src="js/main.js?v=21"></script>
 </body>
 </html>

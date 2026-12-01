@@ -206,6 +206,7 @@ const EXPERIENCE = [
  *              preenche o quadro; partes que não cabem são cortadas.
  *  heroPosition  qual parte da imagem fica visível no banner (opcional;
  *              padrão "center"; ex: "center 40%" mostra um pouco mais do topo)
+ *  cardCover   true para o card usar a capa em vez do banner (opcional)
  *  color       cor de fundo (aparece enquanto a imagem carrega)
  *  video       ID de um vídeo do YouTube (opcional)
  *  links       botões: googlePlay(url) / appStore(url) viram o selo da loja;
@@ -219,6 +220,16 @@ const H = {
   overview: { pt: "Sobre o jogo", en: "About the game" },
   role: { pt: "Responsabilidades", en: "Responsibilities" },
 };
+
+/*
+ * PALAVRAS-CHAVE — passam na faixa em movimento da página principal.
+ */
+const KEYWORDS = [
+  "Game Design", "Systems Design", "Game Economy", "Game Balancing", "Monetization", "LiveOps",
+  "Level Design", "Progression Systems", "Player Retention", "Player Experience", "FTUE", "Game Feel",
+  "UI/UX", "Prototyping", "A/B Testing", "Game Metrics", "Market Research", "Mobile Games",
+  "Free-to-Play (F2P)", "AI-assisted Game Design",
+];
 
 const GAMES = [
   {
@@ -234,6 +245,7 @@ const GAMES = [
     tools: "Unity, Miro, Asana, Google Sheets, Amplitude, Figma, Claude Code",
     tags: ["Puzzle", { pt: "Palavras", en: "Word" }, "Mobile", "Free to Play"],
     cover: "assets/covers/colorwood.webp",
+    cardCover: true,
     hero: "assets/gallery/colorwood/banner.webp",
     color: "#e9dcc7",
     video: "ZLbdQBRAxnI",
@@ -676,6 +688,7 @@ const GAMES = [
     tools: "Unity",
     tags: [{ pt: "Aventura", en: "Adventure" }, "Casual", "Mobile", "Free to Play"],
     cover: "assets/covers/city-crush.webp",
+    cardCover: true,
     hero: "assets/gallery/city-crush/1.webp",
     color: "#3a2a4d",
     links: [],
@@ -715,6 +728,7 @@ const GAMES = [
     tools: "Miro, Asana, Google Sheets, Game Analytics",
     tags: [{ pt: "Tabuleiro", en: "Board game" }, "Multiplayer", "HTML5"],
     cover: "assets/covers/chess.webp",
+    cardCover: true,
     hero: "assets/gallery/chess/1.webp",
     color: "#22252e",
     links: [],
@@ -783,6 +797,7 @@ const GAMES = [
     tools: "Miro, Asana, Google Sheets, Game Analytics",
     tags: ["Casual", "Multiplayer", "HTML5"],
     cover: "assets/covers/tic-tac-toe.webp",
+    cardCover: true,
     hero: "assets/gallery/tic-tac-toe/1.webp",
     color: "#171c45",
     links: [],

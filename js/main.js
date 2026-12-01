@@ -1,120 +1,117 @@
+/*
+ * Comportamento de todas as páginas do portfólio:
+ *   index.html  página principal   (dados em js/games.js)
+ *   game.html   página do projeto  (dados em js/games.js)
+ *   fun.html    Just for fun!      (dados em js/fun-data.js)
+ */
 (function () {
-  const $ = (sel) => document.querySelector(sel);
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PAGE = document.body.dataset.page;
+  let stopQuest = () => {};
 
   // ---------- Idioma / Language ----------
   const UI = {
     pt: {
       htmlLang: "pt-BR",
-      navAbout: "Sobre",
-      navGames: "Projetos",
-      navExperience: "Experiência",
-      experience: "Experiência",
-      navContact: "Contato",
-      navFun: "Just for fun!",
-      studio: "Estúdio",
-      video: "Vídeo",
+      based: "baseada no Brasil.",
       hello: "Oi, eu sou",
-      seeGames: "Projetos ↓",
-      downloadCv: "Baixar CV ↓",
+      experience: "Experiência",
       games: "Projetos",
       projects: (n) => `${n} projeto${n === 1 ? "" : "s"}`,
+      seeGames: "Projetos ↓",
+      viewProject: "Ver projeto",
       contactTitle: "Qual experiência vamos criar?",
       photoOf: (n) => `Foto de ${n}`,
-      back: "← Todos os projetos",
-      year: "Ano",
-      role: "Papel",
-      team: "Time",
-      platform: "Plataforma",
-      tools: "Ferramentas",
-      playVideo: "Assistir ao vídeo",
-      getItOn: "Disponível no",
-      downloadOn: "Baixar na",
-      prev: "← Anterior",
-      next: "Próximo →",
+      back: "Todos os projetos",
+      studio: "Estúdio", year: "Ano", role: "Papel", team: "Time", platform: "Plataforma", tools: "Ferramentas",
+      video: "Vídeo", playVideo: "Assistir ao vídeo",
       notFound: "Projeto não encontrado",
       notFoundText: "Esse projeto não existe ou foi removido.",
-      backToGames: "Voltar para os projetos",
+      at: "na", caseBy: "Case de game design de Fabi Barili.",
+      easy: "Fácil demais", hard: "Difícil demais", flow: "Em flow",
+      labLabel: "Curva de dificuldade. Arraste os pontos para manter o jogador em flow.",
+      labPoint: (i) => `Desafio, ponto ${i} de 5`,
+      coffee: "Pega um café e joga",
+      subtitle: "Jogos que eu faço porque fazer jogos é divertido.",
+      funGames: "Jogos", play: "Jogar", soon: "Em breve", portfolio: "← Portfólio",
+      footer: "feito com café, vinho & curiosidade",
+      ticker: ["Protótipos", "Experimentos", "Ideias aleatórias", "Jogos para amigos", "Realizando sonhos"],
     },
     en: {
       htmlLang: "en",
-      navAbout: "About",
-      navGames: "Projects",
-      navExperience: "Experience",
-      experience: "Experience",
-      navContact: "Contact",
-      navFun: "Just for fun!",
-      studio: "Studio",
-      video: "Video",
+      based: "based in Brazil.",
       hello: "Hi, I'm",
-      seeGames: "Projects ↓",
-      downloadCv: "Download CV ↓",
+      experience: "Experience",
       games: "Projects",
       projects: (n) => `${n} project${n === 1 ? "" : "s"}`,
+      seeGames: "Projects ↓",
+      viewProject: "View project",
       contactTitle: "What experience will we create next?",
       photoOf: (n) => `Photo of ${n}`,
-      back: "← All projects",
-      year: "Year",
-      role: "Role",
-      team: "Team",
-      platform: "Platform",
-      tools: "Tools",
-      playVideo: "Play video",
-      getItOn: "Get it on",
-      downloadOn: "Download on the",
-      prev: "← Previous",
-      next: "Next →",
+      back: "All projects",
+      studio: "Studio", year: "Year", role: "Role", team: "Team", platform: "Platform", tools: "Tools",
+      video: "Video", playVideo: "Play video",
       notFound: "Project not found",
       notFoundText: "This project doesn't exist or was removed.",
-      backToGames: "Back to projects",
+      at: "at", caseBy: "Game design case study by Fabi Barili.",
+      easy: "Too easy", hard: "Too hard", flow: "In flow",
+      labLabel: "Difficulty curve. Drag the points to keep the player in flow.",
+      labPoint: (i) => `Challenge, point ${i} of 5`,
+      coffee: "Grab a coffee & play",
+      subtitle: "Games I make because making games is fun.",
+      funGames: "Games", play: "Play", soon: "Coming soon", portfolio: "← Portfolio",
+      footer: "made with coffee, wine & curiosity",
+      ticker: ["Prototypes", "Experiments", "Random ideas", "Games for friends", "Making dreams come true"],
     },
   };
 
-  // O idioma escolhido vale só enquanto a pessoa navega nesta aba;
-  // toda nova visita abre em inglês (o padrão do site).
+  // O idioma escolhido vale só enquanto a pessoa navega nesta aba.
   const store = {
     get() { try { return sessionStorage.getItem("lang"); } catch { return null; } },
     set(v) { try { sessionStorage.setItem("lang", v); } catch {} },
   };
   try { localStorage.removeItem("lang"); } catch {}
 
-  // Português desativado por enquanto: o site fica só em inglês e o
-  // seletor de idioma é escondido. Troque para true para reativar.
-  const PT_ENABLED = false;
+  // Português desativado por enquanto na página principal e nos projetos:
+  // eles ficam só em inglês. Troque para true para reativar (?lang=pt).
+  // A Just for fun! tem os dois idiomas.
+  const PT_ENABLED = PAGE === "fun";
 
-  let lang = new URLSearchParams(location.search).get("lang") || store.get() || "en";
-  if (!UI[lang] || (!PT_ENABLED && lang === "pt")) lang = "en";
-  if (new URLSearchParams(location.search).has("lang")) store.set(lang); // link com ?lang=pt mantém o idioma nas outras páginas
-  if (!PT_ENABLED) document.querySelectorAll(".lang-switch").forEach((el) => el.remove());
+  // Na Just for fun!, detecta se a pessoa está no Brasil pelo fuso horário do
+  // aparelho (sem requisição externa) ou, sem fuso, pelo idioma do navegador.
+  const BR_TIMEZONES = [
+    "America/Sao_Paulo", "America/Rio_Branco", "America/Manaus", "America/Porto_Velho",
+    "America/Boa_Vista", "America/Eirunepe", "America/Cuiaba", "America/Campo_Grande",
+    "America/Belem", "America/Santarem", "America/Araguaina", "America/Fortaleza",
+    "America/Recife", "America/Maceio", "America/Bahia", "America/Noronha", "Brazil/East",
+    "Brazil/West", "Brazil/Acre", "Brazil/DeNoronha",
+  ];
+  function detectLang() {
+    if (PAGE !== "fun") return "en";
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) return BR_TIMEZONES.includes(tz) ? "pt" : "en";
+    } catch {}
+    const langs = navigator.languages || [navigator.language || ""];
+    return langs.some((l) => /^pt-br$/i.test(l)) ? "pt" : "en";
+  }
+
+  // Ordem: ?lang= na URL > escolha manual nesta aba > detecção automática.
+  const urlLang = new URLSearchParams(location.search).get("lang");
+  let lang = urlLang || store.get() || detectLang();
+  if (!Object.hasOwn(UI, lang) || (!PT_ENABLED && lang === "pt")) lang = "en";
+  if (urlLang && Object.hasOwn(UI, urlLang)) store.set(urlLang);
 
   // Texto traduzível: string simples ou { pt, en }
   const t = (v) =>
     v && typeof v === "object" && !Array.isArray(v) ? v[lang] ?? v.pt ?? v.en ?? "" : v ?? "";
   const ui = (k) => UI[lang][k];
-
   const esc = (s) =>
     String(t(s)).replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[c]);
-
-  const linkBtn = (l, cls = "btn") =>
-    `<a class="${cls}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`;
-  const STORE_ICONS = {
-    google: '<path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/>',
-    apple: '<path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
-  };
-  // Selo da loja (Google Play / App Store) ou botão comum
-  const storeLink = (l) =>
-    STORE_ICONS[l.store]
-      ? `<a class="store-badge" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">
-          <svg viewBox="0 0 24 24" aria-hidden="true">${STORE_ICONS[l.store]}</svg>
-          <span><small>${ui(l.store === "apple" ? "downloadOn" : "getItOn")}</small>${esc(l.label)}</span>
-        </a>`
-      : linkBtn(l);
-  const toolList = (tools) =>
-    String(t(tools) || "").split(",").map((x) => x.trim()).filter(Boolean);
-
-  const tagList = (tags) =>
-    `<div class="tags">${(tags || []).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>`;
 
   // ---------- SEO de cada página de projeto ----------
   // Título, descrição, canonical e Open Graph próprios para cada case.
@@ -150,248 +147,302 @@
     if (noindex) metaTag("name", "robots", "noindex, follow");
   }
 
-  // ---------- Render ----------
-  function renderShared() {
-    document.documentElement.lang = ui("htmlLang");
-    document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = PROFILE.name));
-    document.querySelectorAll("[data-short-name]").forEach((el) => (el.textContent = PROFILE.shortName || PROFILE.name));
-    document.querySelectorAll("[data-role]").forEach((el) => (el.textContent = t(PROFILE.role)));
-    document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = ui(el.dataset.i18n)));
-    document.querySelectorAll("[data-lang]").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.lang === lang))
-    );
-    const year = $("#year");
-    if (year) year.textContent = new Date().getFullYear();
-  }
+  // ---------- Peças compartilhadas ----------
+  const STORE_ICONS = {
+    google: '<path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/>',
+    apple: '<path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
+  };
+  const ARROW = '<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2L17 17M17 4V17H4"/></svg>';
+  const tagList = (tags) => `<div class="tags">${(tags || []).map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
+  const bullets = (items) => items && items.length ? `<ul class="li">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const marquee = (list) => list.concat(list, list, list).map((x) => `<i>${esc(x)}</i>`).join("");
 
+  // Título "Just for fun!" com a animação do quadrado (ver quest())
+  const BULB = '<svg class="bulb" viewBox="0 0 40 48" aria-hidden="true"><path class="ray" d="M20 -8v-7M41 2l5-5M-1 2l-5-5M48 20h7M-8 20h-7"/><path class="gl" d="M14 33c0-6-7-8-7-17a13 13 0 0 1 26 0c0 9-7 11-7 17z"/><path d="M14 39h12M16 45h8"/></svg>';
+  const funTitle = () =>
+    `<strong aria-hidden="true">${[..."Just for fun!"].map((c) => (c === " " ? " " : `<span class="k">${c}</span>`)).join("")}</strong>${BULB.repeat(3)}<span class="hero-sq" aria-hidden="true"><i></i><i></i></span>`;
+
+  // Cada jogo reduzido à sua mecânica principal (aparece sobre a capa ao passar o mouse).
+  // A chave é o nome do arquivo de capa.
+  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const G={
+   colorwood:rep(9,i=>{const x=34+(i%3)*46,y=36+(i/3|0)*28,k=[1,3,8].indexOf(i);return k<0?`<rect class="q" x="${x}" y="${y}" width="40" height="20" rx="3"/>`:`<rect class="cf go" style="--x:${34+k*46-x}px;--y:${64-y}px;animation-delay:${k*.12}s" x="${x}" y="${y}" width="40" height="20" rx="3"/>`}),
+   'pet-shop-fever':`<circle class="q" cx="100" cy="75" r="40"/><path class="c arc" pathLength="100" stroke-dasharray="100" stroke-width="5" d="M100 35a40 40 0 1 1-.1 0"/><path d="M100 75V51M100 75l15 9"/>`,
+   'dino-quest-2':`<path class="q" d="M20 30H180M20 120H180"/><path class="q go" style="--y:-12px" d="M20 48H180M20 64H180"/><path class="q go" style="--y:12px" d="M20 86H180M20 103H180"/><path class="c draw" pathLength="100" d="M100 76c3-3 8 0 7 5s-9 8-15 3-5-17 3-22 22-1 25 9-3 25-15 28-27-5-29-18 6-27 20-31"/>`,
+   'music-tower':`<path class="q" d="M52 20V130M84 20V130M116 20V130M148 20V130"/>`+[[58,30],[90,74],[122,48]].map(([x,y],i)=>`<rect class="${i==1?'cf':'f'} fall" style="animation-delay:${-i*.5}s" x="${x}" y="${y}" width="20" height="32" rx="2"/>`).join('')+`<path d="M46 118H154"/>`,
+   energy:[['M100 35A40 40 0 0 1 140 75',0],['M140 75A40 40 0 0 1 100 115',1],['M100 115A40 40 0 0 1 60 75',2],['M60 75A40 40 0 0 1 100 35',3]].map(([d,i])=>`<path class="c spin" style="animation-delay:${i*.15}s" stroke-width="5" d="${d}"/>`).join('')+`<path class="q" d="M60 35h80v80H60zM100 35v80M60 75h80"/>`,
+   baneville:`<path class="q" d="M40 75h30M70 75q18 0 26-25h30M70 75q18 0 26 25h30M126 50h34M126 100h34"/><path class="c draw" pathLength="100" d="M40 75h30q18 0 26-25h64"/><circle class="f" cx="40" cy="75" r="5"/><circle class="f" cx="70" cy="75" r="4"/><circle class="f" cx="126" cy="100" r="4"/><circle class="cf" cx="160" cy="50" r="6"/>`,
+   'neat-nexus':`<circle class="q" cx="100" cy="75" r="50"/><circle class="c pulse" cx="100" cy="75" r="30"/><rect class="cf" x="92" y="67" width="16" height="16" rx="2"/>`+[[150,42,-32,21],[46,60,36,10],[126,124,-17,-32]].map(([x,y,a,b],i)=>`<circle class="f go" style="--x:${a}px;--y:${b}px;animation-delay:${i*.3}s" cx="${x}" cy="${y}" r="5"/>`).join(''),
+   gaiah:`<path class="q" d="M30 45L170 30M30 85L170 70M30 125L170 110M60 25L75 130M105 20L120 125M145 18L160 122"/><circle class="c pulse" cx="111" cy="77" r="22"/><path style="fill:#000" d="M111 78c-11-14-15-19-15-27a15 15 0 0 1 30 0c0 8-4 13-15 27z"/><circle class="cf" cx="111" cy="51" r="5"/>`,
+   'city-crush':[[42,50],[64,72],[86,38],[108,86],[130,56]].map(([x,h],i)=>`<rect class="${i==3?'cf':''} crush" style="animation-delay:${i*.1}s" x="${x}" y="${122-h}" width="22" height="${h}"/>`).join('')+`<path d="M30 122H170"/>`,
+   chess:`<path class="q" d="M60 35h80v80H60zM80 35v80M100 35v80M120 35v80M60 55h80M60 75h80M60 95h80"/><path class="c draw" pathLength="100" d="M90 105V65h20"/><circle class="f" cx="90" cy="105" r="5"/><circle class="cf" cx="110" cy="65" r="6"/>`,
+   'tic-tac-toe':`<path class="q" d="M86 30V120M114 30V120M55 61H145M55 89H145"/><path d="M63 38l14 14m0-14L63 52M93 68l14 14m0-14L93 82M123 98l14 14m0-14l-14 14"/><circle cx="130" cy="45" r="8"/><circle cx="70" cy="105" r="8"/><path class="c draw" stroke-width="3" pathLength="100" d="M58 33L142 117"/>`};
+  const glyph = (g) =>
+    `<svg class="g" viewBox="0 0 200 150" aria-hidden="true">${G[String(g.cover || "").split("/").pop().replace(/\.\w+$/, "")] || ""}</svg>`;
+
+  // ---------- Página principal ----------
   function renderHome() {
     document.title = "Fabi Barili - Game Designer";
-    $("#bio").innerHTML = PROFILE.bio.map((p) => `<p>${esc(p)}</p>`).join("");
+    $("#who").innerHTML = `${esc(PROFILE.role)}<br>${esc(ui("based"))}`;
+    $("#name").innerHTML = [...PROFILE.name].map((c, i) => `<span aria-hidden="true" style="animation-delay:${i * 0.035}s">${esc(c)}</span>`).join("");
+    $("#name").setAttribute("aria-label", PROFILE.name);
+
+    // O último parágrafo da bio é o texto grande do bloco preto; os outros ficam ao lado da foto.
+    const bio = PROFILE.bio;
+    $("#intro").innerHTML = t(bio[bio.length - 1]).split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ");
+    $("#hello").textContent = `${ui("hello")} ${PROFILE.shortName || PROFILE.name}.`;
+    $("#bio").innerHTML = bio.slice(0, -1).map((p) => `<p>${esc(p)}</p>`).join("");
     $("#photo").src = PROFILE.photo;
     $("#photo").alt = ui("photoOf")(PROFILE.name);
-    $("#hero-links").innerHTML = PROFILE.links.map((l) => linkBtn(l)).join("");
-    const contactLinks = $("#contact-links");
-    if (contactLinks) contactLinks.innerHTML = PROFILE.links.map((l) => linkBtn(l)).join("");
 
-    const cv = $("#cv");
-    if (cv) {
-      cv.hidden = !t(PROFILE.cv);
-      if (t(PROFILE.cv)) cv.href = t(PROFILE.cv);
-    }
+    const links = (arrow) => PROFILE.links.map((l) => `<a class="ln on" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${arrow}</a>`).join("");
+    $("#acts").innerHTML = `<a class="ln on" href="#projetos">${esc(ui("seeGames"))}</a>${links(" ↗")}<a class="pop" href="fun.html"><span class="b sq" aria-hidden="true"><i></i><i></i></span>Just for fun!</a>`;
+    $("#keywords").innerHTML = marquee(KEYWORDS);
 
-    const email = $("#email");
-    email.href = `mailto:${PROFILE.email}`;
-    email.textContent = PROFILE.email;
+    $("#experience").innerHTML = EXPERIENCE.map((e, i) => `
+      <li class="row">
+        <h3><button type="button" aria-expanded="false" aria-controls="exp-${i}">
+          <span class="per">${esc(e.period)}</span>
+          <span class="r">${esc(e.role)} → ${esc(e.company)}</span>
+          <span class="loc">${esc(e.location)}</span>
+          <b aria-hidden="true"></b><span class="node" aria-hidden="true"></span>
+        </button></h3>
+        <div class="fold" id="exp-${i}"><div>${t(e.description) ? `<p>${esc(e.description)}</p>` : ""}${bullets(e.items)}</div></div>
+      </li>`).join("");
+    $$("#experience button").forEach((b) => (b.onclick = () =>
+      b.setAttribute("aria-expanded", b.closest(".row").classList.toggle("open"))));
 
     $("#games-count").textContent = ui("projects")(GAMES.length);
-    $("#games").innerHTML = GAMES.map(
-      (g) => `
-      <a class="card reveal" href="game.html?id=${encodeURIComponent(g.id)}">
-        <div class="cover" style="background:${esc(g.color)}">
-          ${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" />` : ""}
-        </div>
-        <div class="card-body">
-          <div class="card-meta"><span>${esc(g.studio || g.role)}</span><span>${esc(g.year || g.platform)}</span></div>
+    $("#games").innerHTML = GAMES.map((g) => {
+      const img = g.cardCover ? g.cover : g.hero || g.cover;
+      const pos = !g.cardCover && g.heroPosition ? ` style="object-position:${esc(g.heroPosition)}"` : "";
+      return `
+      <a class="card item" href="game.html?id=${encodeURIComponent(g.id)}">
+        <span class="sep" aria-hidden="true"><span class="sq"><i></i><i></i></span></span>
+        <div class="pic">${img ? `<img src="${esc(img)}"${pos} alt="" loading="lazy" />` : ""}<div class="over">${glyph(g)}</div></div>
+        <div class="info">
           <h3>${esc(g.title)}</h3>
           <p>${esc(g.tagline)}</p>
+          <div class="meta"><span>${esc(g.studio || g.role)}</span><span>${esc(g.year || g.platform)}</span></div>
           ${tagList(g.tags)}
+          <span class="btn">${esc(ui("viewProject"))} <i aria-hidden="true">→</i></span>
         </div>
-      </a>`
-    ).join("");
-
-    const exp = typeof EXPERIENCE !== "undefined" ? EXPERIENCE : [];
-    const list = $("#experience");
-    // Mantém abertos os itens que já estavam abertos (ex.: ao trocar de idioma)
-    const open = new Set(
-      [...list.querySelectorAll('.exp-trigger[aria-expanded="true"]')].map((b) => b.dataset.i)
-    );
-    $("#experiencia").hidden = !exp.length;
-    list.innerHTML = exp.map((e, i) => {
-      const isOpen = open.has(String(i));
-      const meta = [t(e.period), t(e.location)].filter(Boolean).map((x) => esc(x));
-      return `
-      <li class="exp-item reveal${isOpen ? " open" : ""}">
-        <h3>
-          <button class="exp-trigger" type="button" data-i="${i}" aria-expanded="${isOpen}" aria-controls="exp-panel-${i}" id="exp-btn-${i}">
-            <span class="exp-title">${esc(e.role)} <span class="exp-arrow" aria-hidden="true">→</span> <span class="exp-company">${esc(e.company)}</span></span>
-            <span class="exp-icon" aria-hidden="true"></span>
-          </button>
-        </h3>
-        <div class="exp-panel" id="exp-panel-${i}" role="region" aria-labelledby="exp-btn-${i}">
-          <div class="exp-panel-inner">
-            <div class="exp-body">
-              ${meta.length ? `<p class="exp-meta"><strong>${meta[0]}</strong>${meta[1] ? ` · ${meta[1]}` : ""}</p>` : ""}
-              ${t(e.description) ? `<p>${esc(e.description)}</p>` : ""}
-              ${e.items && e.items.length ? `<ul class="exp-list">${e.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-            </div>
-          </div>
-        </div>
-      </li>`;
+      </a>`;
     }).join("");
+
+    $("#fun-title").innerHTML = funTitle();
+    $("#fun-sub").textContent = ui("subtitle");
+    $("#fun-cta").textContent = ui("coffee");
+    $$("[data-i18n]").forEach((el) => (el.textContent = ui(el.dataset.i18n)));
+    $("#email").href = `mailto:${PROFILE.email}`;
+    $("#email").textContent = PROFILE.email;
+    $("#contact-links").innerHTML = links("");
+
+    cards();
+    lab();
+    quest();
+    if ("ResizeObserver" in window) new ResizeObserver(onScroll).observe($(".tl"));
   }
 
-  function renderGame(gameEl) {
-    const id = new URLSearchParams(location.search).get("id");
-    const idx = GAMES.findIndex((g) => g.id === id);
-    const g = GAMES[idx];
+  // ---------- Página do projeto ----------
+  function renderGame() {
+    const el = $("#game");
+    const g = GAMES.find((x) => x.id === new URLSearchParams(location.search).get("id"));
+    const back = `<div class="backbar"><a href="index.html#projetos"><i aria-hidden="true">←</i> ${esc(ui("back"))}</a></div>`;
 
     if (!g) {
       setPageMeta({ title: `${ui("notFound")} - Fabi Barili`, noindex: true });
-      gameEl.innerHTML = `
-        <div class="not-found">
-          <h1 class="game-title">${ui("notFound")}</h1>
-          <p class="game-tagline">${ui("notFoundText")}</p>
-          <a class="btn primary" href="index.html#projetos">${ui("backToGames")}</a>
-        </div>`;
+      el.innerHTML = `<div class="case-h pad not-found"><h1>${esc(ui("notFound"))}</h1><p>${esc(ui("notFoundText"))}</p></div>${back}`;
       return;
     }
 
-    const roleAt = [t(g.role), g.studio && `${lang === "pt" ? "na" : "at"} ${t(g.studio)}`].filter(Boolean).join(" ");
+    const roleAt = [t(g.role), g.studio && `${ui("at")} ${t(g.studio)}`].filter(Boolean).join(" ");
+    const banner = g.hero || g.cover;
     setPageMeta({
       title: `${t(g.title)} - Fabi Barili - Game Designer`,
-      description: `${t(g.tagline)} ${roleAt ? `${roleAt}. ` : ""}${lang === "pt" ? "Case de game design de Fabi Barili." : "Game design case study by Fabi Barili."}`,
+      description: `${t(g.tagline)} ${roleAt ? `${roleAt}. ` : ""}${ui("caseBy")}`,
       canonical: `${SITE}/game.html?id=${encodeURIComponent(g.id)}`,
-      image: `${SITE}/${g.hero || g.cover || PROFILE.photo}`,
+      image: `${SITE}/${banner || PROFILE.photo}`,
     });
-    const prev = GAMES[(idx - 1 + GAMES.length) % GAMES.length];
-    const next = GAMES[(idx + 1) % GAMES.length];
 
-    const facts = [
-      [ui("studio"), g.studio],
-      [ui("year"), g.year],
-      [ui("role"), g.role],
-      [ui("team"), g.team],
-      [ui("platform"), g.platform],
-    ].filter(([, v]) => t(v));
+    const facts = [["studio", g.studio], ["year", g.year], ["role", g.role], ["team", g.team], ["platform", g.platform], ["tools", g.tools]].filter(([, v]) => t(v));
+    const links = (g.links || []).map((l) =>
+      `<a href="${esc(l.url)}" target="_blank" rel="noopener">${STORE_ICONS[l.store] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${STORE_ICONS[l.store]}</svg>` : ""}${esc(l.label)} ↗</a>`);
 
-    // Ferramentas entram logo depois da seção "Responsabilidades"
-    // (ou da primeira seção com lista, se não houver uma com esse título)
-    const sections = g.sections || [];
-    let toolsAt = sections.findIndex((s) => typeof H !== "undefined" && s.heading === H.role);
-    if (toolsAt < 0) toolsAt = sections.findIndex((s) => s.items && s.items.length);
-    if (toolsAt < 0) toolsAt = sections.length - 1;
-    const tools = toolList(g.tools);
-    const toolsHtml = tools.length ? `
-            <section class="game-section reveal">
-              <h2>${ui("tools")}</h2>
-              <div class="tool-tags">${tools.map((x) => `<span class="tool-tag">${esc(x)}</span>`).join("")}</div>
-            </section>` : "";
+    el.innerHTML = `
+      <div class="case-h pad"><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
+      <div class="pad">
+        ${banner ? `<img class="banner" src="${esc(banner)}" alt="${esc(g.title)}" />` : ""}
+        <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(ui(k))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <div class="case-tags">${tagList(g.tags)}</div>
+        ${links.length ? `<div class="outs">${links.join("")}</div>` : ""}
+        ${(g.sections || []).map((s) => `<section class="sec"><h2>${esc(s.heading)}</h2><div>${t(s.body) ? `<p>${esc(s.body)}</p>` : ""}${bullets(s.items)}</div></section>`).join("")}
+        ${g.video ? `<section class="sec"><h2>${esc(ui("video"))}</h2><div><div class="video"><button type="button" class="video-play" data-video="${esc(encodeURIComponent(g.video))}" aria-label="${esc(ui("playVideo"))}: ${esc(g.title)}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(g.video)}/hqdefault.jpg" alt="" loading="lazy" /><span class="play-icon" aria-hidden="true"></span></button></div></div></section>` : ""}
+      </div>${back}`;
 
-    gameEl.innerHTML = `
-      <a class="back" href="index.html#projetos">${ui("back")}</a>
-      <div class="game-hero reveal" style="background:${esc(g.color)}">
-        ${g.hero || g.cover ? `<img src="${esc(g.hero || g.cover)}" alt="${esc(g.title)}"${g.heroPosition ? ` style="object-position:${esc(g.heroPosition)}"` : ""} />` : ""}
-      </div>
-      <div class="game-layout">
-        <article>
-          <h1 class="game-title">${esc(g.title)}</h1>
-          <p class="game-tagline">${esc(g.tagline)}</p>
-          ${sections.map((s, i) => `
-            <section class="game-section reveal">
-              <h2>${esc(s.heading)}</h2>
-              ${t(s.body) ? `<p>${esc(s.body)}</p>` : ""}
-              ${s.items && s.items.length ? `<ul>${s.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-            </section>${i === toolsAt ? toolsHtml : ""}`).join("")}
-          ${!sections.length ? toolsHtml : ""}
-          ${g.video ? `
-            <section class="game-section reveal">
-              <h2>${ui("video")}</h2>
-              <div class="video">
-                <button type="button" class="video-play" data-video="${esc(encodeURIComponent(g.video))}" aria-label="${ui("playVideo")}: ${esc(g.title)}">
-                  <img src="https://i.ytimg.com/vi/${encodeURIComponent(g.video)}/hqdefault.jpg" alt="" loading="lazy" />
-                  <span class="play-icon" aria-hidden="true"></span>
-                </button>
-              </div>
-            </section>` : ""}
-        </article>
-        <aside class="facts">
-          <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-          ${g.links && g.links.length ? `<div class="store-links">${g.links.map(storeLink).join("")}</div>` : ""}
-        </aside>
-      </div>
-      ${GAMES.length > 1 ? `
-      <nav class="game-nav">
-        <a href="game.html?id=${encodeURIComponent(prev.id)}">${ui("prev")}<strong>${esc(prev.title)}</strong></a>
-        <a href="game.html?id=${encodeURIComponent(next.id)}">${ui("next")}<strong>${esc(next.title)}</strong></a>
-      </nav>` : ""}`;
-  }
-
-  // ---------- Reveal on scroll ----------
-  let io;
-  function setupReveal(instant) {
-    const els = document.querySelectorAll(".reveal");
-    if (instant || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("visible"));
-      return;
+    // O banner nunca aparece maior do que os pixels dele permitem nesta tela.
+    const img = $(".banner");
+    if (img) {
+      const fit = () => { img.style.maxWidth = `min(100%, ${Math.round(img.naturalWidth / Math.min(devicePixelRatio || 1, 1.5))}px)`; };
+      if (img.complete && img.naturalWidth) fit(); else img.onload = fit;
     }
-    io = io || new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
-      }),
-      { threshold: 0.1 }
-    );
-    els.forEach((el) => io.observe(el));
-  }
-
-  // ---------- Botão "Just for fun!" no cabeçalho (celular) ----------
-  // Mostra a cópia do cabeçalho quando o botão do topo da home sai da tela.
-  function setupHeaderFun() {
-    const heroBtn = document.querySelector(".hero .btn-fun");
-    const header = document.querySelector(".site-header");
-    if (!heroBtn || !header || !document.querySelector(".header-fun")) return;
-    let queued = false;
-    const update = () => {
-      queued = false;
-      header.classList.toggle("show-fun", heroBtn.getBoundingClientRect().bottom < header.offsetHeight);
+    // O vídeo toca na própria página
+    const play = $(".video-play");
+    if (play) play.onclick = () => {
+      play.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${play.dataset.video}?autoplay=1&rel=0&playsinline=1" title="${esc(play.getAttribute("aria-label"))}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener("scroll", queue, { passive: true });
-    addEventListener("resize", queue);
-    update();
-  }
-  setupHeaderFun();
-
-  function render(instant) {
-    renderShared();
-    if ($("#games")) renderHome();
-    const gameEl = $("#game");
-    if (gameEl) renderGame(gameEl);
-    setupReveal(instant);
   }
 
-  // Clique no vídeo (o vídeo toca na própria página)
-  const gameRoot = $("#game");
-  if (gameRoot) {
-    gameRoot.addEventListener("click", (ev) => {
-      const play = ev.target.closest(".video-play");
-      if (play) {
-        const id = play.dataset.video;
-        play.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${play.getAttribute("aria-label")}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-      }
+  // ---------- Just for fun! ----------
+  function renderFun() {
+    $$("[data-i18n]").forEach((el) => (el.textContent = ui(el.dataset.i18n)));
+    $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    $("#quote").textContent = `“${t(FUN.quote)}”`;
+    $("#quote").hidden = !t(FUN.quote);
+    $("#intro").innerHTML = (FUN.intro || []).map((p) => `<p>${esc(p)}</p>`).join("");
+    $("#photos").innerHTML = (FUN.photos || []).slice(0, 3).map((p) =>
+      `<img class="${p.cutout ? "cutout" : "photo"}" src="${esc(p.src)}" alt="${esc(p.alt || p.caption || "Fabi Barili")}"${p.position ? ` style="object-position:${esc(p.position)}"` : ""} />`).join("");
+    $("#ticker").innerHTML = marquee(ui("ticker"));
+    $("#games").innerHTML = (FUN.games || []).map((g) => {
+      const soon = !!g.comingSoon;
+      const external = /^https?:\/\//.test(g.url || "");
+      const title = esc(g.title);
+      return `
+      <${soon ? 'div aria-disabled="true"' : `a href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}`} class="card${soon ? " soon" : ""}">
+        <div class="pic" style="background:${esc(g.color || "#000")}">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" />` : ""}</div>
+        <h3 class="ttl"><span class="one">${title}</span><span class="run" aria-hidden="true">${`<i>${title} •</i>`.repeat(8)}</span></h3>
+        <div class="meta">${soon ? "" : `<span class="tag">${esc(g.tagline)}</span>`}<span>${esc(g.madeWith)}</span></div>
+        ${tagList(g.tags)}
+        <span class="invite">${soon ? esc(ui("soon")) : `${esc(ui("play"))} →`}</span>
+      </${soon ? "div" : "a"}>`;
+    }).join("");
+    $("#fun-title").innerHTML = funTitle();
+    cards();
+    stopQuest();
+    stopQuest = quest();
+  }
+
+  // ---------- Animações ----------
+  // Com mouse, o card se anima ao passar por cima; no toque, ao cruzar o meio da tela.
+  const touch = () => !matchMedia("(hover: hover)").matches;
+  function cards() {
+    $$(".card:not(.soon)").forEach((c) => {
+      c.onpointerenter = () => { if (!touch()) c.classList.add("live"); };
+      c.onpointerleave = () => { if (!touch()) c.classList.remove("live"); };
+      c.onfocus = () => { if (c.matches(":focus-visible")) c.classList.add("live"); };
+      c.onblur = () => c.classList.remove("live");
     });
   }
 
-  // Acordeão da experiência: clique abre/fecha cada cargo
-  const expList = $("#experience");
-  if (expList) {
-    expList.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".exp-trigger");
-      if (!btn) return;
-      const isOpen = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!isOpen));
-      btn.closest(".exp-item").classList.toggle("open", !isOpen);
+  // Ângulo do quadrado que rolou d pixels: vira um quarto de volta a cada lado percorrido.
+  const roll = (d, side) => {
+    const q = d / side, n = Math.floor(q), u = q - n;
+    return 90 * (n + u * u * (3 - 2 * u));
+  };
+
+  // Tudo aqui depende só da posição da página: rolando de volta, o quadrado volta também.
+  function onScroll() {
+    const vh = innerHeight;
+    $$(".sep").forEach((s) => {
+      const sq = s.firstElementChild, side = sq.offsetWidth;
+      const p = calm ? 0 : Math.max(0, Math.min(1, (vh * 0.95 - s.getBoundingClientRect().top) / (vh * 0.8)));
+      const x = p * (s.offsetWidth - side);
+      sq.style.transform = `translateX(${x}px) rotate(${roll(x, side)}deg)`;
+    });
+    // Linha do tempo da experiência
+    const tl = $(".tl");
+    if (tl) {
+      const r = tl.getBoundingClientRect();
+      const f = Math.max(0, Math.min(r.height, vh * 0.62 - r.top));
+      const tip = $(".tip", tl);
+      tip.style.transform = `translateY(${f}px) rotate(${calm ? 0 : roll(f, tip.offsetWidth)}deg)`;
+      tl.style.setProperty("--s", r.height ? f / r.height : 0);
+      $$(".row", tl).forEach((w) => w.classList.toggle("on", w.getBoundingClientRect().top - r.top + 24 <= f));
+    }
+    // Texto grande que acende palavra por palavra
+    $$(".mani span").forEach((w) => w.classList.toggle("lit", w.getBoundingClientRect().top < vh * 0.72));
+    if (touch()) $$(".card:not(.soon)").forEach((c) => {
+      const r = $(".pic", c).getBoundingClientRect(), m = (r.top + r.height / 2) / vh;
+      c.classList.toggle("live", m > 0.3 && m < 0.5);
     });
   }
 
-  // Troca de idioma sem recarregar a página
-  document.querySelectorAll("[data-lang]").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      if (btn.dataset.lang === lang) return;
-      lang = btn.dataset.lang;
-      store.set(lang);
-      render(true);
-    })
-  );
+  // Curva de dificuldade jogável da abertura
+  function lab(){
+   const svg=$('.lab svg'),F=[.03,.26,.5,.74,.97],P0=[.9,.74,.6,.4,.2];let Wd=0,H=0,X=[],pts=P0.map(()=>.93),tg=[...P0],px=0,last=0;
+   svg.innerHTML=`<path class="edge a"/><path class="edge b"/><path class="seg easy"/><path class="seg hard"/><path class="seg flow"/>${F.map((_,i)=>`<g class="h" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ui('labPoint')(i+1))}"><circle class="hit" r="26"/><circle class="d" r="5"/></g>`).join('')}<g class="pl"><rect class="pb" x="-11" y="-11" width="22" height="22" rx="3"/><rect class="pe" x="-5" y="-3.5" width="3" height="6" rx="1.5"/><rect class="pe" x="2" y="-3.5" width="3" height="6" rx="1.5"/></g><text class="st"></text>`;
+   svg.setAttribute('aria-label',ui('labLabel'));
+   const up=f=>.66-.66*f,lo=f=>Math.min(1.02,1.16-.74*f),hs=$$('.h',svg);
+   const at=f=>{let i=0;while(i<3&&f>F[i+1])i++;const u=(f-F[i])/(F[i+1]-F[i]),m=k=>k<1?pts[1]-pts[0]:k>3?pts[4]-pts[3]:(pts[k+1]-pts[k-1])/2,a=u*u,b=a*u;return(2*b-3*a+1)*pts[i]+(b-2*a+u)*m(i)+(3*a-2*b)*pts[i+1]+(b-a)*m(i+1)};
+   const st=(f,y)=>y<up(f)?'hard':y>lo(f)?'easy':'flow';
+   function draw(){const d={easy:'',hard:'',flow:''};let pv='';for(let k=0;k<=160;k++){const f=.03+.94*k/160,y=at(f),s=st(f,y),c=(f*Wd).toFixed(1)+' '+(y*H).toFixed(1);if(pv&&pv!=s)d[pv]+='L'+c;d[s]+=(pv==s?'L':'M')+c;pv=s}for(const k in d)$('.seg.'+k,svg).setAttribute('d',d[k]||'M0 0');
+    hs.forEach((h,i)=>{$$('circle',h).forEach(c=>{c.setAttribute('cx',F[i]*Wd);c.setAttribute('cy',pts[i]*H)});h.setAttribute('aria-valuenow',Math.round((1-pts[i])*100))})}
+   function dot(){const f=.03+.94*px,y=at(f),s=st(f,y),e=$('.pl',svg),x=$('.st',svg);e.setAttribute('transform',`translate(${f*Wd} ${y*H-11}) rotate(${roll(px*Wd*.94,22)})`);e.classList.toggle('out',s!='flow');x.setAttribute('x',f*Wd+(f>.8?-16:16));x.setAttribute('text-anchor',f>.8?'end':'start');x.setAttribute('y',y*H+(f>.8?-14:26));const m=ui(s);if(x.textContent!=m)x.textContent=m}
+   function size(){const r=svg.getBoundingClientRect();Wd=r.width;H=r.height;$('.a',svg).setAttribute('d',`M0 ${up(0)*H}L${Wd} ${up(1)*H}`);$('.b',svg).setAttribute('d',`M${Wd*.19} ${lo(.19)*H}L${Wd} ${lo(1)*H}`);draw();dot()}
+   const put=(i,y)=>{tg=null;pts[i]=Math.max(.02,Math.min(.98,y));draw();dot()};
+   hs.forEach((h,i)=>{h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.onpointermove=v=>{const r=svg.getBoundingClientRect();put(i,(v.clientY-r.top)/r.height)}};h.onpointerup=h.onpointercancel=()=>h.onpointermove=null;h.onkeydown=e=>{const k={ArrowUp:-.04,ArrowRight:-.04,ArrowDown:.04,ArrowLeft:.04}[e.key];if(k){e.preventDefault();put(i,pts[i]+k)}}});
+   const ro=new ResizeObserver(size);ro.observe(svg);
+   if(calm){pts=[...P0];px=.5}else requestAnimationFrame(function tick(n){const dt=last?Math.min(40,n-last):0;last=n;if(tg){let far=0;pts=pts.map((p,i)=>{const d=tg[i]-p;far=Math.max(far,Math.abs(d));return p+d*Math.min(1,dt*.004)});if(far<.002)tg=null;draw()}px=(px+dt*.00011)%1;dot();requestAnimationFrame(tick)});
+   size();
+  }
+  // "Just for fun!": o quadrado rola de letra em letra, coleta as lâmpadas
+  // e termina pulando em cima do "!" (toca uma vez só).
+  function quest(){
+   const box=$('.quest'),m=$('strong',box),K=$$('.k',box),sq=$('.hero-sq',box),B=$$('.bulb',box),at=[2,6,10];
+   let P=[],W,H,fs,base,raf=0,t0=0,on=true;
+   const T0=.7,HOP=.4,T1=T0+.4,T2=T1+HOP*10;let played=0;
+   function size(){const R=box.getBoundingClientRect(),p=document.createElement('b');W=R.width;H=m.offsetHeight;fs=parseFloat(getComputedStyle(m).fontSize);p.style.cssText='display:inline-block;width:0;height:0';m.append(p);base=p.getBoundingClientRect().bottom-R.top;m.removeChild(p);
+    P=K.map(e=>{const r=e.getBoundingClientRect(),c=e.textContent;return{x:r.left-R.left+r.width/2,y:base-fs*(/[Jf!]/.test(c)?.725:c=='t'?.66:.535)}});
+    const S=fs*.25;sq.style.width=sq.style.height=S+'px';
+    B.forEach((b,i)=>{b.style.width=fs*.21+"px";b.style.height=fs*.252+'px';b.style.left=P[at[i]].x-fs*.105+'px';b.style.top=P[at[i]].y-fs*(i==2?.33:.5)+'px'})}
+   const cl=v=>Math.max(0,Math.min(1,v)),ease=u=>u*u*(3-2*u);
+   function draw(t){
+    const S=fs*.25;
+    const step=Math.floor((t-T1)/HOP),done=t<T1?-1:Math.min(10,step);
+    K.forEach((e,i)=>e.classList.toggle('full',i<=done));
+    K.forEach((e,i)=>{const a=t-(T1+i*HOP),q=a>=0&&a<.28?Math.sin(a/.28*Math.PI):0;e.style.transform=q?`scale(${1+q*.04},${1-q*.1})`:''});
+    let x,y,r=0,sx=1,sy=1,o=1;
+    if(t<T0){o=0;x=P[0].x;y=-S*2}
+    else if(t<T1){const u=cl((t-T0)/.4);x=P[0].x;y=P[0].y*u*u-S*3*(1-u*u)}
+    else if(t<T2){const i=step,u=(t-T1)/HOP-i,a=P[i],c=P[i+1],g=ease(u),far=(c.x-a.x)/fs>.75;x=a.x+(c.x-a.x)*g;y=a.y+(c.y-a.y)*u-fs*(far?.5:.34)*4*u*(1-u);r=90*g;if(u<.16){sy=.82+u;sx=1.15-u}}
+    else{x=P[10].x;y=P[10].y;const u=(t-T2)/.55,k=u%1;y-=4*k*(1-k)*fs*.16;if(k<.12){sy=.84+k*1.33;sx=1.13-k*1.08}}
+    sq.style.opacity=o;sq.style.transform=`translate(${x-S/2}px,${y-S}px) rotate(${r}deg) scale(${sx},${sy})`;
+    B.forEach((b,i)=>{const hit=T1+at[i]*HOP,a=t-hit+.12,show=cl((t-.1-i*.15)/.3);let z=show,op=show,dy=Math.sin(t*4+i)*fs*.018;
+     b.classList.toggle('lit',a>=0);
+     if(i<2){if(a>0){z=1+a*1.2;op=cl(1-a*2);dy-=a*fs*.3}}
+     else if(a>0){z=1+.35*ease(cl(a/.25));dy-=fs*.34*ease(cl(a/.25));op=1}
+     b.style.opacity=op;b.style.transform=`translateY(${dy}px) scale(${z})`})}
+   function tick(n){raf=0;if(!on)return;if(!t0)t0=n;played+=Math.min(.1,(n-t0)/1000);t0=n;draw(played);raf=requestAnimationFrame(tick)}
+   const still=T2+.275,rest=()=>{size();draw(calm?still:played)};
+   const ro=new ResizeObserver(rest);ro.observe(box);rest();if(document.fonts)document.fonts.ready.then(()=>{if(box.isConnected)rest()});
+   if(calm)return()=>ro.disconnect();
+   const io=new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf){t0=0;raf=requestAnimationFrame(tick)}});io.observe(box);
+   return()=>{on=false;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()};
+  }
+  // ---------- Início ----------
+  function render() {
+    document.documentElement.lang = ui("htmlLang");
+    $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+    if (PAGE === "home") renderHome();
+    if (PAGE === "game") renderGame();
+    if (PAGE === "fun") renderFun();
+    onScroll();
+  }
 
-  render(false);
+  // Troca de idioma sem recarregar a página (Just for fun!)
+  $$("[data-lang]").forEach((btn) => btn.addEventListener("click", () => {
+    if (btn.dataset.lang === lang) return;
+    lang = btn.dataset.lang;
+    store.set(lang);
+    render();
+  }));
+
+  render();
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll(); }); } };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  // O conteúdo é montado por este script: posiciona de novo quem chega por um link como index.html#projetos
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView({ behavior: "instant" });
 })();

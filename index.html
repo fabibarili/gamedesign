@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👩‍💻</text></svg>" />
   <title>Fabi Barili - Game Designer</title>
   <script src="/js/analytics.js" async></script>
@@ -49,88 +49,64 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a href="index.html" class="logo" data-name></a>
-      <div class="header-right">
-        <nav class="nav">
-          <a href="#sobre" data-i18n="navAbout">About</a>
-          <a href="#experiencia" data-i18n="navExperience">Experience</a>
-          <a href="#projetos" data-i18n="navGames">Projects</a>
-          <a href="#contato" data-i18n="navContact">Contact</a>
-          <a href="fun.html" class="nav-fun" data-i18n="navFun" hidden>Just for fun!</a>
-        </nav>
-        <!-- Só no celular: aparece aqui quando o botão do topo sai da tela -->
-        <a href="fun.html" class="btn btn-fun header-fun">Just for <span class="hl">fun!</span></a>
-        <div class="lang-switch" role="group" aria-label="Idioma / Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="pt" aria-pressed="false">PT</button>
-        </div>
-      </div>
-    </div>
-  </header>
+<body data-page="home">
+<div class="site">
+  <header class="top"><div class="bar pad"><a class="logo" href="index.html">Fabi Barili</a></div></header>
 
   <main>
-    <section class="hero" id="sobre">
-      <div class="container">
-        <div class="photo reveal">
-          <img id="photo" alt="Foto" />
-        </div>
-        <div class="reveal">
-          <span class="eyebrow" data-role></span>
-          <h1><span data-i18n="hello">Hi, I'm</span> <span data-short-name></span>.</h1>
-          <div id="bio"></div>
-          <div class="hero-links">
-            <a href="#projetos" class="btn primary" data-i18n="seeGames">Projects ↓</a>
-            <span id="hero-links" style="display:contents"></span>
-            <a href="fun.html" class="btn btn-fun">Just for <span class="hl">fun!</span></a>
-            <!-- CV desativado por enquanto:
-            <a id="cv" class="btn" download="Fabi-Barili-CV.pdf" data-i18n="downloadCv">Download CV ↓</a>
-            -->
-          </div>
-        </div>
+    <section class="hero pad" id="inicio">
+      <p class="who" id="who">Game Designer<br>based in Brazil.</p>
+      <div class="lab"><svg role="group"></svg></div>
+      <h1 class="mega" id="name">Fabi Barili</h1>
+    </section>
+
+    <section class="dark mani pad"><p id="intro"></p></section>
+
+    <section class="about pad" id="sobre">
+      <img id="photo" src="assets/foto.jpg" width="574" height="874" alt="Photo of Fabi Barili" />
+      <div>
+        <h2 id="hello">Hi, I'm Fabi.</h2>
+        <div id="bio"></div>
+        <div class="acts" id="acts"></div>
       </div>
     </section>
 
-    <section class="section" id="experiencia">
-      <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="experience">Experience</h2>
-        </div>
-        <ol class="exp-accordion" id="experience"></ol>
+    <div class="strip" aria-hidden="true"><div id="keywords"></div></div>
+
+    <section class="pad" id="experiencia">
+      <div class="hd"><h2><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2L17 17M17 4V17H4"/></svg><span data-i18n="experience">Experience</span></h2></div>
+      <div class="tl">
+        <span class="rail" aria-hidden="true"><span class="fill"></span><span class="tip sq"><i></i><i></i></span></span>
+        <ol class="rows" id="experience"></ol>
       </div>
     </section>
 
-    <section class="section" id="projetos">
-      <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="games">Projects</h2>
-          <span id="games-count"></span>
-        </div>
-        <div class="games" id="games"></div>
-      </div>
+    <section class="dark pad" id="projetos">
+      <div class="hd"><h2><svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2L17 17M17 4V17H4"/></svg><span data-i18n="games">Projects</span></h2><span id="games-count"></span></div>
+      <div class="list" id="games"></div>
     </section>
 
-    <section class="section contact" id="contato">
-      <div class="container">
-        <h2 class="contact-title" data-i18n="contactTitle">What experience will we create next?</h2>
-        <div class="hero-links">
-          <a id="email" class="btn primary"></a>
-          <span id="contact-links" style="display:contents"></span>
-        </div>
+    <section class="funlink pad">
+      <div>
+        <a class="quest" id="fun-title" href="fun.html" aria-label="Just for fun!"></a>
+        <p id="fun-sub">Games I make because making games is fun.</p>
+        <a class="cta" href="fun.html"><svg class="mug" viewBox="0 0 32 36" aria-hidden="true"><path class="s" d="M10 11c-3-3 3-5 0-9"/><path class="s" d="M18 11c-3-3 3-5 0-9"/><path d="M4 15h20v11a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7zM24 18h2a4 4 0 0 1 0 9h-2"/></svg><span id="fun-cta">Grab a coffee &amp; play</span></a>
       </div>
+      <a href="fun.html" tabindex="-1" aria-hidden="true"><img src="assets/fun/fabi-memoji.png" width="317" height="418" alt="" loading="lazy" /></a>
+    </section>
+
+    <section class="dark contact pad" id="contato">
+      <h2 data-i18n="contactTitle">What experience will we create next?</h2>
+      <div class="ct"><a class="mail" id="email"></a><span id="contact-links" style="display:contents"></span></div>
+      <footer class="foot"><span>© <span data-year></span> Fabi Barili</span><a href="#inicio" aria-label="Back to top">↑</a></footer>
     </section>
   </main>
+</div>
 
-  <footer class="site-footer">
-    <div class="container">© <span id="year"></span> <span data-name></span></div>
-  </footer>
-
-  <script src="js/games.js"></script>
-  <script src="js/main.js?v=7"></script>
+  <script src="js/games.js?v=20"></script>
+  <script src="js/main.js?v=21"></script>
 </body>
 </html>

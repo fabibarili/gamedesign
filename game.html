@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👩‍💻</text></svg>" />
   <title>Fabi Barili - Game Designer</title>
   <script src="/js/analytics.js" async></script>
@@ -17,36 +17,17 @@
   <meta property="og:image" content="https://fabibarili.com/assets/foto.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a href="index.html" class="logo" data-name></a>
-      <div class="header-right">
-        <nav class="nav">
-          <a href="index.html#sobre" data-i18n="navAbout">About</a>
-          <a href="index.html#experiencia" data-i18n="navExperience">Experience</a>
-          <a href="index.html#projetos" data-i18n="navGames">Projects</a>
-          <a href="index.html#contato" data-i18n="navContact">Contact</a>
-          <a href="fun.html" class="nav-fun" data-i18n="navFun" hidden>Just for fun!</a>
-        </nav>
-        <div class="lang-switch" role="group" aria-label="Idioma / Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="pt" aria-pressed="false">PT</button>
-        </div>
-      </div>
-    </div>
-  </header>
+<body data-page="game">
+<div class="site">
+  <header class="top"><div class="bar pad"><a class="logo" href="index.html">Fabi Barili</a></div></header>
 
-  <main class="container" id="game"></main>
+  <main id="game"></main>
+</div>
 
-  <footer class="site-footer">
-    <div class="container">© <span id="year"></span> <span data-name></span></div>
-  </footer>
-
-  <script src="js/games.js"></script>
-  <script src="js/main.js?v=7"></script>
+  <script src="js/games.js?v=20"></script>
+  <script src="js/main.js?v=21"></script>
 </body>
 </html>
