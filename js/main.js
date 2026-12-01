@@ -24,7 +24,7 @@
       viewProject: "Ver projeto",
       contactTitle: "Qual experiência vamos criar?",
       photoOf: (n) => `Foto de ${n}`,
-      back: "Todos os projetos",
+      back: "Voltar",
       studio: "Estúdio", year: "Ano", role: "Papel", team: "Time", platform: "Plataforma", tools: "Ferramentas",
       video: "Vídeo", playVideo: "Assistir ao vídeo",
       notFound: "Projeto não encontrado",
@@ -50,7 +50,7 @@
       viewProject: "View project",
       contactTitle: "What experience will we create next?",
       photoOf: (n) => `Photo of ${n}`,
-      back: "All projects",
+      back: "Back",
       studio: "Studio", year: "Year", role: "Role", team: "Team", platform: "Platform", tools: "Tools",
       video: "Video", playVideo: "Play video",
       notFound: "Project not found",
@@ -195,8 +195,8 @@
     $("#photo").src = PROFILE.photo;
     $("#photo").alt = ui("photoOf")(PROFILE.name);
 
-    const links = (arrow) => PROFILE.links.map((l) => `<a class="ln on" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${arrow}</a>`).join("");
-    $("#acts").innerHTML = `<a class="ln on" href="#projetos">${esc(ui("seeGames"))}</a>${links(" ↗")}<a class="pop" href="fun.html"><span class="b sq" aria-hidden="true"><i></i><i></i></span>Just for fun!</a>`;
+    const links = () => PROFILE.links.map((l) => `<a class="ln on" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+    $("#acts").innerHTML = `<a class="ln on" href="#projetos">${esc(ui("seeGames"))}</a>${links()}<a class="pop" href="fun.html"><span class="b sq" aria-hidden="true"><i></i><i></i></span>Just for fun!</a>`;
     $("#keywords").innerHTML = marquee(KEYWORDS);
 
     $("#experience").innerHTML = EXPERIENCE.map((e, i) => `
@@ -236,23 +236,23 @@
     $$("[data-i18n]").forEach((el) => (el.textContent = ui(el.dataset.i18n)));
     $("#email").href = `mailto:${PROFILE.email}`;
     $("#email").textContent = PROFILE.email;
-    $("#contact-links").innerHTML = links("");
+    $("#contact-links").innerHTML = links();
 
     cards();
     lab();
     quest();
-    if ("ResizeObserver" in window) new ResizeObserver(onScroll).observe($(".tl"));
+    if ("ResizeObserver" in window) new ResizeObserver(() => { measure(); onScroll(); }).observe($(".tl"));
   }
 
   // ---------- Página do projeto ----------
   function renderGame() {
     const el = $("#game");
+    $("#back").textContent = ui("back");
     const g = GAMES.find((x) => x.id === new URLSearchParams(location.search).get("id"));
-    const back = `<div class="backbar"><a href="index.html#projetos"><i aria-hidden="true">←</i> ${esc(ui("back"))}</a></div>`;
 
     if (!g) {
       setPageMeta({ title: `${ui("notFound")} - Fabi Barili`, noindex: true });
-      el.innerHTML = `<div class="case-h pad not-found"><h1>${esc(ui("notFound"))}</h1><p>${esc(ui("notFoundText"))}</p></div>${back}`;
+      el.innerHTML = `<div class="case-h pad not-found"><h1>${esc(ui("notFound"))}</h1><p>${esc(ui("notFoundText"))}</p></div>`;
       return;
     }
 
@@ -267,7 +267,7 @@
 
     const facts = [["studio", g.studio], ["year", g.year], ["role", g.role], ["team", g.team], ["platform", g.platform], ["tools", g.tools]].filter(([, v]) => t(v));
     const links = (g.links || []).map((l) =>
-      `<a href="${esc(l.url)}" target="_blank" rel="noopener">${STORE_ICONS[l.store] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${STORE_ICONS[l.store]}</svg>` : ""}${esc(l.label)} ↗</a>`);
+      `<a href="${esc(l.url)}" target="_blank" rel="noopener">${STORE_ICONS[l.store] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${STORE_ICONS[l.store]}</svg>` : ""}${esc(l.label)} ↗\uFE0E</a>`);
 
     el.innerHTML = `
       <div class="case-h pad"><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
@@ -278,7 +278,7 @@
         ${links.length ? `<div class="outs">${links.join("")}</div>` : ""}
         ${(g.sections || []).map((s) => `<section class="sec"><h2>${esc(s.heading)}</h2><div>${t(s.body) ? `<p>${esc(s.body)}</p>` : ""}${bullets(s.items)}</div></section>`).join("")}
         ${g.video ? `<section class="sec"><h2>${esc(ui("video"))}</h2><div><div class="video"><button type="button" class="video-play" data-video="${esc(encodeURIComponent(g.video))}" aria-label="${esc(ui("playVideo"))}: ${esc(g.title)}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(g.video)}/hqdefault.jpg" alt="" loading="lazy" /><span class="play-icon" aria-hidden="true"></span></button></div></div></section>` : ""}
-      </div>${back}`;
+      </div>`;
 
     // O banner nunca aparece maior do que os pixels dele permitem nesta tela.
     const img = $(".banner");
@@ -340,12 +340,25 @@
     return 90 * (n + u * u * (3 - 2 * u));
   };
 
+  // Navegadores novos ligam o quadrado à rolagem sozinhos, sem passar pelo script (ver @supports no CSS).
+  // Aqui só medimos o caminho; nos outros navegadores, quem move é o onScroll.
+  const NATIVE_SCROLL = !calm && !!window.CSS && CSS.supports("animation-timeline: view()");
+  function measure() {
+    const path = (el, len, side) => {
+      el.style.setProperty("--path", `${len}px`);
+      el.style.setProperty("--turn", `${Math.round(len / side) * 90}deg`);
+    };
+    $$(".sep").forEach((s) => path(s, s.offsetWidth - 26, 26));
+    const tl = $(".tl");
+    if (tl) path(tl, tl.offsetHeight, 26);
+  }
+
   // Tudo aqui depende só da posição da página: rolando de volta, o quadrado volta também.
   function onScroll() {
     const vh = innerHeight, writes = [];
     const write = (fn) => writes.push(fn); // lê tudo primeiro e escreve depois, para não recalcular o layout a cada passo
 
-    $$(".sep").forEach((s) => {
+    if (!NATIVE_SCROLL) $$(".sep").forEach((s) => {
       const sq = s.firstElementChild, side = sq.offsetWidth;
       const p = calm ? 0 : Math.max(0, Math.min(1, (vh * 0.95 - s.getBoundingClientRect().top) / (vh * 0.8)));
       if (sq.dataset.p === String(p) && sq.dataset.w === String(s.offsetWidth)) return; // já está no lugar
@@ -362,7 +375,7 @@
       const r = tl.getBoundingClientRect();
       const f = Math.max(0, Math.min(r.height, vh * 0.62 - r.top));
       const tip = $(".tip", tl), side = tip.offsetWidth;
-      write(() => {
+      if (!NATIVE_SCROLL) write(() => {
         tip.style.transform = `translateY(${f}px) rotate(${calm ? 0 : roll(f, side)}deg)`;
         tl.style.setProperty("--s", r.height ? f / r.height : 0);
       });
@@ -391,57 +404,140 @@
   // Curva de dificuldade jogável da abertura
   function lab(){
    const svg=$('.lab svg'),F=[.03,.26,.5,.74,.97],P0=[.9,.74,.6,.4,.2];let Wd=0,H=0,X=[],pts=P0.map(()=>.93),tg=[...P0],px=0,last=0;
-   svg.innerHTML=`<path class="edge a"/><path class="edge b"/><path class="seg easy"/><path class="seg hard"/><path class="seg flow"/>${F.map((_,i)=>`<g class="h" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ui('labPoint')(i+1))}"><circle class="hit" r="26"/><circle class="d" r="5"/></g>`).join('')}<g class="pl"><rect class="pb" x="-11" y="-11" width="22" height="22" rx="3"/><rect class="pe" x="-5" y="-3.5" width="3" height="6" rx="1.5"/><rect class="pe" x="2" y="-3.5" width="3" height="6" rx="1.5"/></g><text class="st"></text>`;
+   svg.innerHTML=`<path class="edge a"/><path class="edge b"/><path class="seg easy"/><path class="seg hard"/><path class="seg flow"/>${F.map((_,i)=>`<g class="h" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ui('labPoint')(i+1))}"><circle class="hit" r="26"/><circle class="d" r="5"/></g>`).join('')}`;
    svg.setAttribute('aria-label',ui('labLabel'));
+   svg.insertAdjacentHTML('afterend','<span class="pl sq" aria-hidden="true"><i></i><i></i></span><span class="st" aria-hidden="true"></span>');
+   const pl=$('.lab .pl'),lb=$('.lab .st');let state='';
    const up=f=>.66-.66*f,lo=f=>Math.min(1.02,1.16-.74*f),hs=$$('.h',svg);
    const at=f=>{let i=0;while(i<3&&f>F[i+1])i++;const u=(f-F[i])/(F[i+1]-F[i]),m=k=>k<1?pts[1]-pts[0]:k>3?pts[4]-pts[3]:(pts[k+1]-pts[k-1])/2,a=u*u,b=a*u;return(2*b-3*a+1)*pts[i]+(b-2*a+u)*m(i)+(3*a-2*b)*pts[i+1]+(b-a)*m(i+1)};
    const st=(f,y)=>y<up(f)?'hard':y>lo(f)?'easy':'flow';
    function draw(){const d={easy:'',hard:'',flow:''};let pv='';for(let k=0;k<=160;k++){const f=.03+.94*k/160,y=at(f),s=st(f,y),c=(f*Wd).toFixed(1)+' '+(y*H).toFixed(1);if(pv&&pv!=s)d[pv]+='L'+c;d[s]+=(pv==s?'L':'M')+c;pv=s}for(const k in d)$('.seg.'+k,svg).setAttribute('d',d[k]||'M0 0');
     hs.forEach((h,i)=>{$$('circle',h).forEach(c=>{c.setAttribute('cx',F[i]*Wd);c.setAttribute('cy',pts[i]*H)});h.setAttribute('aria-valuenow',Math.round((1-pts[i])*100))})}
-   function dot(){const f=.03+.94*px,y=at(f),s=st(f,y),e=$('.pl',svg),x=$('.st',svg);e.setAttribute('transform',`translate(${f*Wd} ${y*H-11}) rotate(${roll(px*Wd*.94,22)})`);e.classList.toggle('out',s!='flow');x.setAttribute('x',f*Wd+(f>.8?-16:16));x.setAttribute('text-anchor',f>.8?'end':'start');x.setAttribute('y',y*H+(f>.8?-14:26));const m=ui(s);if(x.textContent!=m)x.textContent=m}
+   function dot(){const f=.03+.94*px,y=at(f),s=st(f,y),right=f>.8;
+    pl.style.transform=`translate3d(${f*Wd-11}px,${y*H-22}px,0) rotate(${roll(px*Wd*.94,22)}deg)`;
+    lb.style.transform=`translate3d(${f*Wd+(right?-16:14)}px,${y*H+(right?-50:8)}px,0)${right?' translateX(-100%)':''}`;
+    if(s!==state){state=s;pl.classList.toggle('out',s!='flow');lb.textContent=ui(s)}}
    function size(){const r=svg.getBoundingClientRect();Wd=r.width;H=r.height;$('.a',svg).setAttribute('d',`M0 ${up(0)*H}L${Wd} ${up(1)*H}`);$('.b',svg).setAttribute('d',`M${Wd*.19} ${lo(.19)*H}L${Wd} ${lo(1)*H}`);draw();dot()}
    const put=(i,y)=>{tg=null;pts[i]=Math.max(.02,Math.min(.98,y));draw();dot()};
    hs.forEach((h,i)=>{h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.onpointermove=v=>{const r=svg.getBoundingClientRect();put(i,(v.clientY-r.top)/r.height)}};h.onpointerup=h.onpointercancel=()=>h.onpointermove=null;h.onkeydown=e=>{const k={ArrowUp:-.04,ArrowRight:-.04,ArrowDown:.04,ArrowLeft:.04}[e.key];if(k){e.preventDefault();put(i,pts[i]+k)}}});
    const ro=new ResizeObserver(size);ro.observe(svg);
-   const tick=n=>{raf=0;if(!on)return;const dt=last?Math.min(250,n-last):0;last=n;if(tg){let far=0;pts=pts.map((p,i)=>{const d=tg[i]-p;far=Math.max(far,Math.abs(d));return p+d*Math.min(1,dt*.004)});if(far<.002)tg=null;draw()}px=(px+dt*(Wd<600?.0002:.00011))%1;dot();raf=requestAnimationFrame(tick)};
+   const tick=n=>{raf=0;if(!on)return;const dt=last?Math.min(250,n-last):0;last=n;if(tg){let far=0;pts=pts.map((p,i)=>{const d=tg[i]-p;far=Math.max(far,Math.abs(d));return p+d*Math.min(1,dt*.004)});if(far<.002)tg=null;draw()}px=(px+dt*(Wd<600?.00033:.00014))%1;dot();raf=requestAnimationFrame(tick)};
    let on=true,raf=0;
    if(calm){pts=[...P0];px=.5}else new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on&&!raf){last=0;raf=requestAnimationFrame(tick)}}).observe(svg);
    size();
   }
-  // "Just for fun!": o quadrado rola de letra em letra, coleta as lâmpadas
-  // e termina pulando em cima do "!" (toca uma vez só).
-  function quest(){
-   const box=$('.quest'),m=$('strong',box),K=$$('.k',box),sq=$('.hero-sq',box),B=$$('.bulb',box),at=[2,6,10];
-   let P=[],W,H,fs,base,raf=0,t0=0,on=true;
-   const pace=box.offsetWidth<600?.55:1,T0=.7*pace,HOP=.4*pace,T1=T0+.4*pace,T2=T1+HOP*10;let played=0;
-   function size(){const R=box.getBoundingClientRect(),p=document.createElement('b');W=R.width;H=m.offsetHeight;fs=parseFloat(getComputedStyle(m).fontSize);p.style.cssText='display:inline-block;width:0;height:0';m.append(p);base=p.getBoundingClientRect().bottom-R.top;m.removeChild(p);
-    P=K.map(e=>{const r=e.getBoundingClientRect(),c=e.textContent;return{x:r.left-R.left+r.width/2,y:base-fs*(/[Jf!]/.test(c)?.725:c=='t'?.66:.535)}});
-    const S=fs*.25;sq.style.width=sq.style.height=S+'px';
-    B.forEach((b,i)=>{b.style.width=fs*.21+"px";b.style.height=fs*.252+'px';b.style.left=P[at[i]].x-fs*.105+'px';b.style.top=P[at[i]].y-fs*(i==2?.33:.5)+'px'})}
-   const cl=v=>Math.max(0,Math.min(1,v)),ease=u=>u*u*(3-2*u);
-   function draw(t){
-    const S=fs*.25;
-    const step=Math.floor((t-T1)/HOP),done=t<T1?-1:Math.min(10,step);
-    K.forEach((e,i)=>e.classList.toggle('full',i<=done));
-    K.forEach((e,i)=>{const a=t-(T1+i*HOP),q=a>=0&&a<.28?Math.sin(a/.28*Math.PI):0;e.style.transform=q?`scale(${1+q*.04},${1-q*.1})`:''});
-    let x,y,r=0,sx=1,sy=1,o=1;
-    if(t<T0){o=0;x=P[0].x;y=-S*2}
-    else if(t<T1){const u=cl((t-T0)/(.4*pace));x=P[0].x;y=P[0].y*u*u-S*3*(1-u*u)}
-    else if(t<T2){const i=step,u=(t-T1)/HOP-i,a=P[i],c=P[i+1],g=ease(u),far=(c.x-a.x)/fs>.75;x=a.x+(c.x-a.x)*g;y=a.y+(c.y-a.y)*u-fs*(far?.5:.34)*4*u*(1-u);r=90*g;if(u<.16){sy=.82+u;sx=1.15-u}}
-    else{x=P[10].x;y=P[10].y;const u=(t-T2)/.55,k=u%1;y-=4*k*(1-k)*fs*.16;if(k<.12){sy=.84+k*1.33;sx=1.13-k*1.08}}
-    sq.style.opacity=o;sq.style.transform=`translate(${x-S/2}px,${y-S}px) rotate(${r}deg) scale(${sx},${sy})`;
-    B.forEach((b,i)=>{const hit=T1+at[i]*HOP,a=t-hit+.12,show=cl((t-.1-i*.15)/.3);let z=show,op=show,dy=Math.sin(t*4+i)*fs*.018;
-     b.classList.toggle('lit',a>=0);
-     if(i<2){if(a>0){z=1+a*1.2;op=cl(1-a*2);dy-=a*fs*.3}}
-     else if(a>0){z=1+.35*ease(cl(a/.25));dy-=fs*.34*ease(cl(a/.25));op=1}
-     b.style.opacity=op;b.style.transform=`translateY(${dy}px) scale(${z})`})}
-   function tick(n){raf=0;if(!on)return;if(!t0)t0=n;played+=Math.min(.25,(n-t0)/1000);t0=n;draw(played);raf=requestAnimationFrame(tick)}
-   const still=T2+.275,rest=()=>{size();draw(calm?still:played)};
-   const ro=new ResizeObserver(rest);ro.observe(box);rest();if(document.fonts)document.fonts.ready.then(()=>{if(box.isConnected)rest()});
-   if(calm)return()=>ro.disconnect();
-   const io=new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on&&!raf){t0=0;raf=requestAnimationFrame(tick)}});io.observe(box);
-   return()=>{on=false;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()};
+  // "Just for fun!": o quadrado rola de letra em letra e coleta as lâmpadas.
+  // Os quadros são calculados uma vez e entregues ao navegador (Web Animations), que anima
+  // na GPU. Na página principal toca uma vez e termina pulando no "!"; na Just for fun!, repete sempre.
+  function quest() {
+    const box = $(".quest"), strong = $("strong", box), K = $$(".k", box), sq = $(".hero-sq", box), bulbs = $$(".bulb", box);
+    const loop = PAGE === "fun", at = [2, 6, 10], last = K.length - 1;
+    const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (u) => u * u * (3 - 2 * u);
+    let anims = [], visible = true, width = 0;
+
+    function build() {
+      const R = box.getBoundingClientRect(), fs = parseFloat(getComputedStyle(strong).fontSize);
+      const mark = document.createElement("b");
+      mark.style.cssText = "display:inline-block;width:0;height:0";
+      strong.append(mark);
+      const base = mark.getBoundingClientRect().bottom - R.top;
+      mark.remove();
+      const P = K.map((e) => ({
+        x: e.offsetLeft + e.offsetWidth / 2,
+        y: base - fs * (/[Jf!]/.test(e.textContent) ? 0.725 : e.textContent === "t" ? 0.66 : 0.535),
+      }));
+      const S = fs * 0.25;
+      sq.style.width = sq.style.height = `${S}px`;
+      bulbs.forEach((b, i) => {
+        b.style.width = `${fs * 0.21}px`;
+        b.style.height = `${fs * 0.252}px`;
+        b.style.left = `${P[at[i]].x - fs * 0.105}px`;
+        b.style.top = `${P[at[i]].y - fs * (i === 2 ? 0.33 : 0.5)}px`;
+      });
+
+      // Tempos em segundos; em telas estreitas tudo é mais rápido, porque o caminho é menor.
+      const pace = R.width < 600 ? 0.4 : 0.8;
+      const T0 = 0.4 * pace, HOP = 0.4 * pace, T1 = T0 + 0.4 * pace, T2 = T1 + HOP * last;
+      const JUMP = R.width < 600 ? 0.42 : 0.5, END = T2 + JUMP * 4, LEN = loop ? END + 0.7 : T2;
+
+      const jump = (t) => {
+        const k = ((t - T2) / JUMP) % 1, squash = k < 0.12 ? 1 - k / 0.12 : 0;
+        return [P[last].x, P[last].y - 4 * k * (1 - k) * fs * 0.16, 0, 1 + squash * 0.13, 1 - squash * 0.16, 1];
+      };
+      const pose = (t) => {
+        if (t < T0) return [P[0].x, P[0].y - S * 3, 0, 1, 1, 0];
+        if (t < T1) { const u = (t - T0) / (T1 - T0); return [P[0].x, P[0].y - S * 3 * (1 - u * u), 0, 1, 1, 1]; }
+        if (t < T2) {
+          const i = Math.min(last - 1, Math.floor((t - T1) / HOP)), u = clamp((t - T1) / HOP - i), a = P[i], c = P[i + 1];
+          const high = (c.x - a.x) / fs > 0.75 ? 0.5 : 0.34, squash = u < 0.16 ? 1 - u / 0.16 : 0;
+          return [a.x + (c.x - a.x) * ease(u), a.y + (c.y - a.y) * u - fs * high * 4 * u * (1 - u), 90 * ease(u), 1 + squash * 0.15, 1 - squash * 0.18, 1];
+        }
+        if (t < END) return jump(t);
+        const v = t - END; // sai de cena antes de repetir
+        return [P[last].x + v * fs * 0.6, P[last].y - v * fs * 1.6 + v * v * fs * 5, v * 260, 1, 1, clamp(1 - v * 2.5)];
+      };
+      const css = ([x, y, r, sx, sy, o]) => ({ transform: `translate3d(${x - S / 2}px,${y - S}px,0) rotate(${r}deg) scale(${sx},${sy})`, opacity: o });
+      const bulb = (i, t) => {
+        const a = t - (T1 + at[i] * HOP) + 0.1 * pace;
+        let z = 1, o = loop ? clamp(t / 0.2) : 1, y = 0;
+        if (a > 0 && i < 2) { z = 1 + a * 1.2; o = clamp(1 - a * 2.5); y = -a * fs * 0.3; }
+        if (a > 0 && i === 2) { const u = ease(clamp(a / 0.2)); z = 1 + 0.35 * u; y = -fs * 0.34 * u; o = t > END ? clamp(1 - (t - END) * 3) : 1; }
+        return { transform: `translate3d(0,${y}px,0) scale(${z})`, opacity: o };
+      };
+      const sample = (fn, from, to) => {
+        const n = Math.max(2, Math.round((to - from) * 60));
+        return Array.from({ length: n + 1 }, (_, i) => fn(from + ((to - from) * i) / n - (i === n ? 1e-4 : 0)));
+      };
+      const timing = { duration: LEN * 1000, iterations: loop ? Infinity : 1, fill: "both" };
+      const step = (el, prop, before, after, t) => el.animate([
+        { [prop]: before, offset: 0, easing: "step-end" },
+        { [prop]: after, offset: Math.min(1, t / LEN), easing: "step-end" },
+        { [prop]: loop ? before : after, offset: loop ? Math.min(1, (END + 0.35) / LEN) : 1, easing: "step-end" },
+        { [prop]: loop ? before : after, offset: 1 },
+      ], timing);
+
+      anims = [sq.animate(sample((t) => css(pose(t)), 0, LEN), timing)];
+      if (!loop) anims.push(sq.animate(sample((t) => css(jump(t)), T2, T2 + JUMP), { duration: JUMP * 1000, iterations: Infinity, delay: T2 * 1000 }));
+      bulbs.forEach((b, i) => {
+        const t = T1 + at[i] * HOP - 0.1 * pace;
+        anims.push(b.animate(sample((x) => bulb(i, x), 0, LEN), timing));
+        anims.push(step($(".gl", b), "fill", "#fff", "#000", t), step($(".ray", b), "opacity", 0, 1, t));
+      });
+      K.forEach((e, i) => {
+        const t = T1 + i * HOP, o = (x) => Math.min(1, x / LEN);
+        anims.push(step(e, "color", "#fff", "#000", t));
+        if (i < last || loop) anims.push(e.animate([
+          { transform: "none", offset: 0 }, { transform: "none", offset: o(t) },
+          { transform: "scale(1.04,.9)", offset: o(t + 0.12 * pace) },
+          { transform: "none", offset: o(t + 0.3 * pace) }, { transform: "none", offset: 1 },
+        ], timing));
+      });
+      if (calm) anims.forEach((a) => { a.pause(); a.currentTime = (T2 + JUMP / 2) * 1000; });
+    }
+
+    const play = () => anims.forEach((a) => {
+      if (calm) return;
+      if (visible && a.playState === "paused") a.play();
+      else if (!visible && a.playState === "running") a.pause();
+    });
+    // Refaz os quadros quando a largura muda, sem voltar ao começo.
+    function rebuild() {
+      const now = anims.length ? Math.max(...anims.map((a) => +a.currentTime || 0)) : 0;
+      anims.forEach((a) => a.cancel());
+      build();
+      width = box.offsetWidth;
+      if (!calm) anims.forEach((a) => (a.currentTime = now));
+      play();
+    }
+    rebuild();
+    const ro = new ResizeObserver(() => { if (box.offsetWidth !== width) rebuild(); });
+    ro.observe(box);
+    if (document.fonts) document.fonts.ready.then(() => { if (box.isConnected) rebuild(); });
+    const io = new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; play(); });
+    io.observe(box);
+    return () => { ro.disconnect(); io.disconnect(); anims.forEach((a) => a.cancel()); anims = []; };
   }
+
   // ---------- Início ----------
   function render() {
     document.documentElement.lang = ui("htmlLang");
@@ -449,6 +545,7 @@
     if (PAGE === "home") renderHome();
     if (PAGE === "game") renderGame();
     if (PAGE === "fun") renderFun();
+    measure();
     onScroll();
     pauseOffscreen();
   }
@@ -465,7 +562,7 @@
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll(); }); } };
   addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
+  addEventListener("resize", () => { measure(); queue(); });
   // O conteúdo é montado por este script: posiciona de novo quem chega por um link como index.html#projetos
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({ behavior: "instant" });
