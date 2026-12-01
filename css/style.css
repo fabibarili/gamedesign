@@ -115,7 +115,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .item .meta{margin-top:14px}
 .sep{position:absolute;inset:0 0 auto;height:1px;background:#fff}
 .sq{display:flex;justify-content:center;align-items:center;gap:16%;background:#000;border-radius:14%}.sq i{width:14%;height:26%;background:#fff;border-radius:99px;animation:blink 2.6s infinite}
-.sep .sq{position:absolute;left:0;bottom:0;width:26px;height:26px;background:#fff;transition:transform .25s ease-out;will-change:transform}.sep .sq i{background:#000}
+.sep .sq{position:absolute;left:0;bottom:0;width:26px;height:26px;background:#fff;will-change:transform}.sep .sq i{background:#000}
 .btn{display:inline-flex;gap:.6em;border:1.5px solid #fff;border-radius:99px;padding:12px 24px;font-size:17px;font-weight:500;margin-top:28px;transition:background .25s,color .25s}
 .btn i{font-style:normal;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .item:hover .btn,.item:focus-visible .btn{background:#fff;color:#000}.item:hover .btn i{transform:translateX(6px)}
@@ -124,8 +124,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .tl .row button{padding-block:30px;position:relative}
 .tl .row:last-child{border-bottom:0}
 .rail{position:absolute;left:7px;top:0;bottom:0;width:1px;background:repeating-linear-gradient(#000 0 2px,transparent 2px 8px)}
-.rail .fill{position:absolute;left:-1px;top:0;width:3px;height:100%;background:#000;transform-origin:top;transform:scaleY(var(--s,0));transition:transform .25s ease-out}
-.rail .tip{position:absolute;left:-12px;top:-13px;width:26px;height:26px;outline:1.5px solid #fff;transition:transform .25s ease-out;z-index:2;will-change:transform}
+.rail .fill{position:absolute;left:-1px;top:0;width:3px;height:100%;background:#000;transform-origin:top;transform:scaleY(var(--s,0));will-change:transform}
+.off,.off *,.off *::before,.off *::after{animation-play-state:paused!important}
+.rail .tip{position:absolute;left:-12px;top:-13px;width:26px;height:26px;outline:1.5px solid #fff;z-index:2;will-change:transform}
 .node{position:absolute;left:-39px;top:38px;width:13px;height:13px;border-radius:50%;border:1.5px solid #000;background:#fff;transition:background .3s,transform .45s cubic-bezier(.3,1.8,.5,1);z-index:1}
 .row.on .node{background:#000;transform:scale(1.25)}
 .row .per,.row .r,.row .loc{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}

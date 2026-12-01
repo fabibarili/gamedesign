@@ -342,30 +342,51 @@
 
   // Tudo aqui depende só da posição da página: rolando de volta, o quadrado volta também.
   function onScroll() {
-    const vh = innerHeight;
+    const vh = innerHeight, writes = [];
+    const write = (fn) => writes.push(fn); // lê tudo primeiro e escreve depois, para não recalcular o layout a cada passo
+
     $$(".sep").forEach((s) => {
       const sq = s.firstElementChild, side = sq.offsetWidth;
       const p = calm ? 0 : Math.max(0, Math.min(1, (vh * 0.95 - s.getBoundingClientRect().top) / (vh * 0.8)));
-      const x = p * (s.offsetWidth - side);
-      sq.style.transform = `translateX(${x}px) rotate(${roll(x, side)}deg)`;
+      if (sq.dataset.p === String(p) && sq.dataset.w === String(s.offsetWidth)) return; // já está no lugar
+      const w = s.offsetWidth, x = p * (w - side);
+      write(() => {
+        sq.dataset.p = p;
+        sq.dataset.w = w;
+        sq.style.transform = `translateX(${x}px) rotate(${roll(x, side)}deg)`;
+      });
     });
     // Linha do tempo da experiência
     const tl = $(".tl");
     if (tl) {
       const r = tl.getBoundingClientRect();
       const f = Math.max(0, Math.min(r.height, vh * 0.62 - r.top));
-      const tip = $(".tip", tl);
-      tip.style.transform = `translateY(${f}px) rotate(${calm ? 0 : roll(f, tip.offsetWidth)}deg)`;
-      tl.style.setProperty("--s", r.height ? f / r.height : 0);
-      $$(".row", tl).forEach((w) => w.classList.toggle("on", w.getBoundingClientRect().top - r.top + 24 <= f));
+      const tip = $(".tip", tl), side = tip.offsetWidth;
+      write(() => {
+        tip.style.transform = `translateY(${f}px) rotate(${calm ? 0 : roll(f, side)}deg)`;
+        tl.style.setProperty("--s", r.height ? f / r.height : 0);
+      });
+      $$(".row", tl).forEach((w) => {
+        const on = w.getBoundingClientRect().top - r.top + 24 <= f;
+        write(() => w.classList.toggle("on", on));
+      });
     }
     // Texto grande que acende palavra por palavra
-    $$(".mani span").forEach((w) => w.classList.toggle("lit", w.getBoundingClientRect().top < vh * 0.72));
+    $$(".mani span").forEach((w) => {
+      const lit = w.getBoundingClientRect().top < vh * 0.72;
+      write(() => w.classList.toggle("lit", lit));
+    });
     if (touch()) $$(".card:not(.soon)").forEach((c) => {
       const r = $(".pic", c).getBoundingClientRect(), m = (r.top + r.height / 2) / vh;
-      c.classList.toggle("live", m > 0.3 && m < 0.5);
+      write(() => c.classList.toggle("live", m > 0.3 && m < 0.5));
     });
+    writes.forEach((fn) => fn());
   }
+
+  // Pausa as animações do que está fora da tela.
+  const offscreen = new IntersectionObserver((list) =>
+    list.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting)), { rootMargin: "100px" });
+  const pauseOffscreen = () => $$("main > section, main > .strip, .item, .fg .card").forEach((el) => offscreen.observe(el));
 
   // Curva de dificuldade jogável da abertura
   function lab(){
@@ -382,7 +403,9 @@
    const put=(i,y)=>{tg=null;pts[i]=Math.max(.02,Math.min(.98,y));draw();dot()};
    hs.forEach((h,i)=>{h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.onpointermove=v=>{const r=svg.getBoundingClientRect();put(i,(v.clientY-r.top)/r.height)}};h.onpointerup=h.onpointercancel=()=>h.onpointermove=null;h.onkeydown=e=>{const k={ArrowUp:-.04,ArrowRight:-.04,ArrowDown:.04,ArrowLeft:.04}[e.key];if(k){e.preventDefault();put(i,pts[i]+k)}}});
    const ro=new ResizeObserver(size);ro.observe(svg);
-   if(calm){pts=[...P0];px=.5}else requestAnimationFrame(function tick(n){const dt=last?Math.min(40,n-last):0;last=n;if(tg){let far=0;pts=pts.map((p,i)=>{const d=tg[i]-p;far=Math.max(far,Math.abs(d));return p+d*Math.min(1,dt*.004)});if(far<.002)tg=null;draw()}px=(px+dt*.00011)%1;dot();requestAnimationFrame(tick)});
+   const tick=n=>{raf=0;if(!on)return;const dt=last?Math.min(250,n-last):0;last=n;if(tg){let far=0;pts=pts.map((p,i)=>{const d=tg[i]-p;far=Math.max(far,Math.abs(d));return p+d*Math.min(1,dt*.004)});if(far<.002)tg=null;draw()}px=(px+dt*(Wd<600?.0002:.00011))%1;dot();raf=requestAnimationFrame(tick)};
+   let on=true,raf=0;
+   if(calm){pts=[...P0];px=.5}else new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on&&!raf){last=0;raf=requestAnimationFrame(tick)}}).observe(svg);
    size();
   }
   // "Just for fun!": o quadrado rola de letra em letra, coleta as lâmpadas
@@ -390,7 +413,7 @@
   function quest(){
    const box=$('.quest'),m=$('strong',box),K=$$('.k',box),sq=$('.hero-sq',box),B=$$('.bulb',box),at=[2,6,10];
    let P=[],W,H,fs,base,raf=0,t0=0,on=true;
-   const T0=.7,HOP=.4,T1=T0+.4,T2=T1+HOP*10;let played=0;
+   const pace=box.offsetWidth<600?.55:1,T0=.7*pace,HOP=.4*pace,T1=T0+.4*pace,T2=T1+HOP*10;let played=0;
    function size(){const R=box.getBoundingClientRect(),p=document.createElement('b');W=R.width;H=m.offsetHeight;fs=parseFloat(getComputedStyle(m).fontSize);p.style.cssText='display:inline-block;width:0;height:0';m.append(p);base=p.getBoundingClientRect().bottom-R.top;m.removeChild(p);
     P=K.map(e=>{const r=e.getBoundingClientRect(),c=e.textContent;return{x:r.left-R.left+r.width/2,y:base-fs*(/[Jf!]/.test(c)?.725:c=='t'?.66:.535)}});
     const S=fs*.25;sq.style.width=sq.style.height=S+'px';
@@ -403,7 +426,7 @@
     K.forEach((e,i)=>{const a=t-(T1+i*HOP),q=a>=0&&a<.28?Math.sin(a/.28*Math.PI):0;e.style.transform=q?`scale(${1+q*.04},${1-q*.1})`:''});
     let x,y,r=0,sx=1,sy=1,o=1;
     if(t<T0){o=0;x=P[0].x;y=-S*2}
-    else if(t<T1){const u=cl((t-T0)/.4);x=P[0].x;y=P[0].y*u*u-S*3*(1-u*u)}
+    else if(t<T1){const u=cl((t-T0)/(.4*pace));x=P[0].x;y=P[0].y*u*u-S*3*(1-u*u)}
     else if(t<T2){const i=step,u=(t-T1)/HOP-i,a=P[i],c=P[i+1],g=ease(u),far=(c.x-a.x)/fs>.75;x=a.x+(c.x-a.x)*g;y=a.y+(c.y-a.y)*u-fs*(far?.5:.34)*4*u*(1-u);r=90*g;if(u<.16){sy=.82+u;sx=1.15-u}}
     else{x=P[10].x;y=P[10].y;const u=(t-T2)/.55,k=u%1;y-=4*k*(1-k)*fs*.16;if(k<.12){sy=.84+k*1.33;sx=1.13-k*1.08}}
     sq.style.opacity=o;sq.style.transform=`translate(${x-S/2}px,${y-S}px) rotate(${r}deg) scale(${sx},${sy})`;
@@ -412,11 +435,11 @@
      if(i<2){if(a>0){z=1+a*1.2;op=cl(1-a*2);dy-=a*fs*.3}}
      else if(a>0){z=1+.35*ease(cl(a/.25));dy-=fs*.34*ease(cl(a/.25));op=1}
      b.style.opacity=op;b.style.transform=`translateY(${dy}px) scale(${z})`})}
-   function tick(n){raf=0;if(!on)return;if(!t0)t0=n;played+=Math.min(.1,(n-t0)/1000);t0=n;draw(played);raf=requestAnimationFrame(tick)}
+   function tick(n){raf=0;if(!on)return;if(!t0)t0=n;played+=Math.min(.25,(n-t0)/1000);t0=n;draw(played);raf=requestAnimationFrame(tick)}
    const still=T2+.275,rest=()=>{size();draw(calm?still:played)};
    const ro=new ResizeObserver(rest);ro.observe(box);rest();if(document.fonts)document.fonts.ready.then(()=>{if(box.isConnected)rest()});
    if(calm)return()=>ro.disconnect();
-   const io=new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf){t0=0;raf=requestAnimationFrame(tick)}});io.observe(box);
+   const io=new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on&&!raf){t0=0;raf=requestAnimationFrame(tick)}});io.observe(box);
    return()=>{on=false;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()};
   }
   // ---------- Início ----------
@@ -427,6 +450,7 @@
     if (PAGE === "game") renderGame();
     if (PAGE === "fun") renderFun();
     onScroll();
+    pauseOffscreen();
   }
 
   // Troca de idioma sem recarregar a página (Just for fun!)
