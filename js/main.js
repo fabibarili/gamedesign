@@ -428,10 +428,10 @@
   }
   // "Just for fun!": o quadrado rola de letra em letra e coleta as lâmpadas.
   // Os quadros são calculados uma vez e entregues ao navegador (Web Animations), que anima
-  // na GPU. Na página principal toca uma vez e termina pulando no "!"; na Just for fun!, repete sempre.
+  // na GPU. Toca uma vez e termina com o quadrado pulando no "!" (igual nas duas páginas).
   function quest() {
     const box = $(".quest"), strong = $("strong", box), K = $$(".k", box), sq = $(".hero-sq", box), bulbs = $$(".bulb", box);
-    const loop = PAGE === "fun", at = [2, 6, 10], last = K.length - 1;
+    const at = [2, 6, 10], last = K.length - 1;
     const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (u) => u * u * (3 - 2 * u);
     let anims = [], visible = true, width = 0;
 
@@ -458,7 +458,7 @@
       // Tempos em segundos; em telas estreitas tudo é mais rápido, porque o caminho é menor.
       const pace = R.width < 600 ? 0.4 : 0.8;
       const T0 = 0.4 * pace, HOP = 0.4 * pace, T1 = T0 + 0.4 * pace, T2 = T1 + HOP * last;
-      const JUMP = R.width < 600 ? 0.42 : 0.5, END = T2 + JUMP * 4, LEN = loop ? END + 0.7 : T2;
+      const JUMP = R.width < 600 ? 0.42 : 0.5, LEN = T2;
 
       const jump = (t) => {
         const k = ((t - T2) / JUMP) % 1, squash = k < 0.12 ? 1 - k / 0.12 : 0;
@@ -472,32 +472,29 @@
           const high = (c.x - a.x) / fs > 0.75 ? 0.5 : 0.34, squash = u < 0.16 ? 1 - u / 0.16 : 0;
           return [a.x + (c.x - a.x) * ease(u), a.y + (c.y - a.y) * u - fs * high * 4 * u * (1 - u), 90 * ease(u), 1 + squash * 0.15, 1 - squash * 0.18, 1];
         }
-        if (t < END) return jump(t);
-        const v = t - END; // sai de cena antes de repetir
-        return [P[last].x + v * fs * 0.9, P[last].y - v * fs * 0.35 + v * v * fs * 4, v * 260, 1, 1, clamp(1 - v * 2.5)];
+        return jump(t);
       };
       const css = ([x, y, r, sx, sy, o]) => ({ transform: `translate3d(${x - S / 2}px,${y - S}px,0) rotate(${r}deg) scale(${sx},${sy})`, opacity: o });
       const bulb = (i, t) => {
         const a = t - (T1 + at[i] * HOP) + (i === 2 ? HOP * 2 : 0.1 * pace); // a do "!" já está no alto quando o quadrado chega
-        let z = 1, o = loop ? clamp(t / 0.2) : 1, y = 0;
+        let z = 1, o = 1, y = 0;
         if (a > 0 && i < 2) { z = 1 + a * 1.2; o = clamp(1 - a * 2.5); y = -a * fs * 0.3; }
-        if (a > 0 && i === 2) { const u = ease(clamp(a / HOP)); z = 1 + 0.35 * u; y = -fs * 0.5 * u; o = t > END ? clamp(1 - (t - END) * 3) : 1; }
+        if (a > 0 && i === 2) { const u = ease(clamp(a / HOP)); z = 1 + 0.35 * u; y = -fs * 0.5 * u; }
         return { transform: `translate3d(0,${y}px,0) scale(${z})`, opacity: o };
       };
       const sample = (fn, from, to) => {
         const n = Math.max(2, Math.round((to - from) * 60));
         return Array.from({ length: n + 1 }, (_, i) => fn(from + ((to - from) * i) / n - (i === n ? 1e-4 : 0)));
       };
-      const timing = { duration: LEN * 1000, iterations: loop ? Infinity : 1, fill: "both" };
+      const timing = { duration: LEN * 1000, fill: "both" };
       const step = (el, prop, before, after, t) => el.animate([
         { [prop]: before, offset: 0, easing: "step-end" },
         { [prop]: after, offset: Math.min(1, t / LEN), easing: "step-end" },
-        { [prop]: loop ? before : after, offset: loop ? Math.min(1, (END + 0.35) / LEN) : 1, easing: "step-end" },
-        { [prop]: loop ? before : after, offset: 1 },
+        { [prop]: after, offset: 1 },
       ], timing);
 
       anims = [sq.animate(sample((t) => css(pose(t)), 0, LEN), timing)];
-      if (!loop) anims.push(sq.animate(sample((t) => css(jump(t)), T2, T2 + JUMP), { duration: JUMP * 1000, iterations: Infinity, delay: T2 * 1000 }));
+      anims.push(sq.animate(sample((t) => css(jump(t)), T2, T2 + JUMP), { duration: JUMP * 1000, iterations: Infinity, delay: T2 * 1000 }));
       bulbs.forEach((b, i) => {
         const t = T1 + at[i] * HOP - (i === 2 ? HOP * 2 : 0.1 * pace);
         anims.push(b.animate(sample((x) => bulb(i, x), 0, LEN), timing));
@@ -506,7 +503,7 @@
       K.forEach((e, i) => {
         const t = T1 + i * HOP, o = (x) => Math.min(1, x / LEN);
         anims.push(step(e, "color", "#fff", "#000", t));
-        if (i < last || loop) anims.push(e.animate([
+        if (i < last) anims.push(e.animate([
           { transform: "none", offset: 0 }, { transform: "none", offset: o(t) },
           { transform: "scale(1.04,.9)", offset: o(t + 0.12 * pace) },
           { transform: "none", offset: o(t + 0.3 * pace) }, { transform: "none", offset: 1 },
