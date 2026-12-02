@@ -168,7 +168,7 @@ html{scroll-behavior:smooth;scroll-padding-top:52px;-webkit-text-size-adjust:100
 .play-icon::after{content:"";position:absolute;left:29px;top:22px;border:14px solid transparent;border-left:22px solid #fff;border-right:0}.video-play:hover .play-icon{transform:scale(1.1)}
 .sec:last-child{padding-bottom:96px}.not-found{padding-block:40px 160px}
 .soon{cursor:default}.soon .pic img{filter:grayscale(1)}
-.funbar{display:flex;justify-content:space-between}
+.funbar{display:flex;justify-content:flex-end}
 .fun .foot{margin:0;padding-bottom:28px;gap:16px}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
  .sep .sq{animation:roll-x linear both;animation-range:cover 5% cover 85%}
