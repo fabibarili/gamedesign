@@ -144,7 +144,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 @keyframes bounce{from{transform:translateY(5px) scale(1.15,.82)}18%{transform:translateY(3px)}to{transform:translateY(-9px)}}
 @keyframes nudge{0%,78%,to{transform:none}82%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}90%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}
 .quest{display:block;position:relative;width:max-content;max-width:100%}
-.funh .quest{margin-block:8px 20px}.funh .quest strong{display:block;font-size:17cqw;font-weight:500;line-height:.9;white-space:nowrap}
+.funh .quest{margin-block:clamp(8px,6cqw,90px) 20px}.funh .quest strong{display:block;font-size:17cqw;font-weight:500;line-height:.9;white-space:nowrap}
 .quest strong{padding-top:.74em;letter-spacing:-.015em}
 .quest .k{display:inline-block;transform-origin:50% 100%;color:#fff;-webkit-text-stroke:.03em #000;paint-order:stroke fill}
 .bulb{position:absolute;fill:#fff;stroke:#000;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible;pointer-events:none}

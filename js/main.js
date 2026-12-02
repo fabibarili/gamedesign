@@ -462,7 +462,7 @@
 
       const jump = (t) => {
         const k = ((t - T2) / JUMP) % 1, squash = k < 0.12 ? 1 - k / 0.12 : 0;
-        return [P[last].x, P[last].y - 4 * k * (1 - k) * fs * 0.16, 0, 1 + squash * 0.13, 1 - squash * 0.16, 1];
+        return [P[last].x, P[last].y - 4 * k * (1 - k) * fs * 0.1, 0, 1 + squash * 0.13, 1 - squash * 0.16, 1];
       };
       const pose = (t) => {
         if (t < T0) return [P[0].x, P[0].y - S * 3, 0, 1, 1, 0];
@@ -474,14 +474,14 @@
         }
         if (t < END) return jump(t);
         const v = t - END; // sai de cena antes de repetir
-        return [P[last].x + v * fs * 0.6, P[last].y - v * fs * 1.6 + v * v * fs * 5, v * 260, 1, 1, clamp(1 - v * 2.5)];
+        return [P[last].x + v * fs * 0.9, P[last].y - v * fs * 0.35 + v * v * fs * 4, v * 260, 1, 1, clamp(1 - v * 2.5)];
       };
       const css = ([x, y, r, sx, sy, o]) => ({ transform: `translate3d(${x - S / 2}px,${y - S}px,0) rotate(${r}deg) scale(${sx},${sy})`, opacity: o });
       const bulb = (i, t) => {
-        const a = t - (T1 + at[i] * HOP) + 0.1 * pace;
+        const a = t - (T1 + at[i] * HOP) + (i === 2 ? HOP * 2 : 0.1 * pace); // a do "!" já está no alto quando o quadrado chega
         let z = 1, o = loop ? clamp(t / 0.2) : 1, y = 0;
         if (a > 0 && i < 2) { z = 1 + a * 1.2; o = clamp(1 - a * 2.5); y = -a * fs * 0.3; }
-        if (a > 0 && i === 2) { const u = ease(clamp(a / 0.2)); z = 1 + 0.35 * u; y = -fs * 0.34 * u; o = t > END ? clamp(1 - (t - END) * 3) : 1; }
+        if (a > 0 && i === 2) { const u = ease(clamp(a / HOP)); z = 1 + 0.35 * u; y = -fs * 0.5 * u; o = t > END ? clamp(1 - (t - END) * 3) : 1; }
         return { transform: `translate3d(0,${y}px,0) scale(${z})`, opacity: o };
       };
       const sample = (fn, from, to) => {
@@ -499,7 +499,7 @@
       anims = [sq.animate(sample((t) => css(pose(t)), 0, LEN), timing)];
       if (!loop) anims.push(sq.animate(sample((t) => css(jump(t)), T2, T2 + JUMP), { duration: JUMP * 1000, iterations: Infinity, delay: T2 * 1000 }));
       bulbs.forEach((b, i) => {
-        const t = T1 + at[i] * HOP - 0.1 * pace;
+        const t = T1 + at[i] * HOP - (i === 2 ? HOP * 2 : 0.1 * pace);
         anims.push(b.animate(sample((x) => bulb(i, x), 0, LEN), timing));
         anims.push(step($(".gl", b), "fill", "#fff", "#000", t), step($(".ray", b), "opacity", 0, 1, t));
       });
