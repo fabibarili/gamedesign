@@ -320,6 +320,22 @@
     cards();
     stopQuest();
     stopQuest = quest();
+    alignToTitle();
+  }
+  // O bloco de texto e foto termina exatamente onde termina o "!" do título.
+  function alignToTitle() {
+    const low = $(".funh .low"), title = $(".funh .quest strong");
+    if (!low || !title) return;
+    const fit = () => {
+      low.style.width = "";
+      const end = title.getBoundingClientRect().right - low.getBoundingClientRect().left;
+      if (end > 0 && end < low.offsetWidth) low.style.width = `${end}px`;
+    };
+    fit();
+    // Reajusta quando a largura da seção muda (janela, fonte carregada, troca de idioma).
+    let w = 0;
+    new ResizeObserver(() => { const now = low.parentElement.offsetWidth; if (now !== w) { w = now; fit(); } }).observe(low.parentElement);
+    if (document.fonts) document.fonts.ready.then(fit);
   }
 
   // ---------- Animações ----------
@@ -404,7 +420,7 @@
   // Curva de dificuldade jogável da abertura
   function lab(){
    const svg=$('.lab svg'),F=[.03,.26,.5,.74,.97],P0=[.9,.74,.6,.4,.2];let Wd=0,H=0,X=[],pts=P0.map(()=>.93),tg=[...P0],px=0,last=0;
-   svg.innerHTML=`<path class="edge a"/><path class="edge b"/><path class="seg easy"/><path class="seg hard"/><path class="seg flow"/>${F.map((_,i)=>`<g class="h" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ui('labPoint')(i+1))}"><circle class="hit" r="26"/><circle class="d" r="5"/></g>`).join('')}`;
+   svg.innerHTML=`<path class="edge a"/><path class="edge b"/><path class="seg easy"/><path class="seg hard"/><path class="seg flow"/>${F.map((_,i)=>`<g class="h" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(ui('labPoint')(i+1))}"><circle class="hit" r="26"/><g class="ar" aria-hidden="true" style="--i:${i}"><path class="u" d="M-4.5 -11.5L0 -16L4.5 -11.5"/><path class="v" d="M-4.5 11.5L0 16L4.5 11.5"/></g><circle class="d" r="5"/></g>`).join('')}`;
    svg.setAttribute('aria-label',ui('labLabel'));
    svg.insertAdjacentHTML('afterend','<span class="pl sq" aria-hidden="true"><i></i><i></i></span><span class="st" aria-hidden="true"></span>');
    const pl=$('.lab .pl'),lb=$('.lab .st');let state='';
@@ -412,7 +428,7 @@
    const at=f=>{let i=0;while(i<3&&f>F[i+1])i++;const u=(f-F[i])/(F[i+1]-F[i]),m=k=>k<1?pts[1]-pts[0]:k>3?pts[4]-pts[3]:(pts[k+1]-pts[k-1])/2,a=u*u,b=a*u;return(2*b-3*a+1)*pts[i]+(b-2*a+u)*m(i)+(3*a-2*b)*pts[i+1]+(b-a)*m(i+1)};
    const st=(f,y)=>y<up(f)?'hard':y>lo(f)?'easy':'flow';
    function draw(){const d={easy:'',hard:'',flow:''};let pv='';for(let k=0;k<=160;k++){const f=.03+.94*k/160,y=at(f),s=st(f,y),c=(f*Wd).toFixed(1)+' '+(y*H).toFixed(1);if(pv&&pv!=s)d[pv]+='L'+c;d[s]+=(pv==s?'L':'M')+c;pv=s}for(const k in d)$('.seg.'+k,svg).setAttribute('d',d[k]||'M0 0');
-    hs.forEach((h,i)=>{$$('circle',h).forEach(c=>{c.setAttribute('cx',F[i]*Wd);c.setAttribute('cy',pts[i]*H)});h.setAttribute('aria-valuenow',Math.round((1-pts[i])*100))})}
+    hs.forEach((h,i)=>{$$('circle',h).forEach(c=>{c.setAttribute('cx',F[i]*Wd);c.setAttribute('cy',pts[i]*H)});$('.ar',h).setAttribute('transform',`translate(${F[i]*Wd} ${pts[i]*H})`);h.setAttribute('aria-valuenow',Math.round((1-pts[i])*100))})}
    function dot(){const f=.03+.94*px,y=at(f),s=st(f,y),right=f>.8;
     pl.style.transform=`translate3d(${f*Wd-11}px,${y*H-22}px,0) rotate(${roll(px*Wd*.94,22)}deg)`;
     lb.style.transform=`translate3d(${f*Wd+(right?-16:14)}px,${y*H+(right?-50:8)}px,0)${right?' translateX(-100%)':''}`;
