@@ -318,10 +318,10 @@
       return `
       <div class="card${soon ? " soon" : ""}"${soon ? ' aria-disabled="true"' : ""}>
         <div class="pic" style="background:${esc(g.color || "#000")}">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" />` : ""}</div>
-        <h3 class="ttl"><span class="one">${title}</span></h3>
+        <div class="ttlrow"><h3 class="ttl"><span class="one">${title}</span></h3>
+        ${soon ? `<span class="invite">${esc(ui("soon"))}</span>` : `<a class="invite" href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(ui("play"))} →</a>`}</div>
         <div class="meta">${soon ? "" : `<span class="tag">${esc(g.tagline)}</span>`}</div>
         ${tagList(g.tags)}
-        ${soon ? `<span class="invite">${esc(ui("soon"))}</span>` : `<a class="invite" href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(ui("play"))} →</a>`}
       </div>`;
     }).join("");
     $("#fun-title").innerHTML = funTitle();

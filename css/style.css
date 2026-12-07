@@ -108,7 +108,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .fg .ttl{white-space:normal}.fg .ttl .one{overflow:visible}.fg .card.live .one{visibility:visible;height:auto}
 .fg .pic img{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}.fg .card.live .pic img{transform:none}
 .fg .card.live .invite,.fg .invite:focus-visible{animation:tap .9s ease-in-out infinite}@keyframes tap{0%,100%{transform:none}50%{transform:scale(1.07)}}
-.invite{display:inline-block;margin-top:18px;background:#fff;color:#000;border:2px solid #fff;border-radius:99px;padding:7.2px 18.9px;font-size:12.96px;font-weight:500}.soon .invite,.soon:hover .invite{background:none;color:#fff}
+.invite{display:inline-block;margin-top:18px;background:#fff;color:#000;border:2px solid #fff;border-radius:99px;padding:6.62px 17.39px;font-size:12.53px;font-weight:500}.ttlrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}.ttlrow .ttl,.ttlrow .invite{margin-top:0}.ttlrow .ttl{min-width:0}.ttlrow .invite{flex:none}.soon .invite,.soon:hover .invite{background:none;color:#fff}
 .pics .cutout{animation:peek 3.6s ease-in-out infinite}@keyframes peek{0%,70%,to{transform:none}78%{transform:translateY(-18px) rotate(5deg)}86%{transform:rotate(-3deg)}}
 
 .about img{max-width:420px;aspect-ratio:574/874}
