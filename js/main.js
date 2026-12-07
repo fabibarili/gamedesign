@@ -24,7 +24,7 @@
       viewProject: "Ver projeto",
       contactTitle: "Qual experiência vamos criar?",
       photoOf: (n) => `Foto de ${n}`,
-      back: "Main",
+      back: "Principal",
       studio: "Estúdio", year: "Ano", role: "Papel", team: "Time", platform: "Plataforma", tools: "Ferramentas",
       video: "Vídeo", playVideo: "Assistir ao vídeo",
       notFound: "Projeto não encontrado",
@@ -316,13 +316,13 @@
       const external = /^https?:\/\//.test(g.url || "");
       const title = esc(g.title);
       return `
-      <${soon ? 'div aria-disabled="true"' : `a href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}`} class="card${soon ? " soon" : ""}">
+      <div class="card${soon ? " soon" : ""}"${soon ? ' aria-disabled="true"' : ""}>
         <div class="pic" style="background:${esc(g.color || "#000")}">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" />` : ""}</div>
         <h3 class="ttl"><span class="one">${title}</span></h3>
         <div class="meta">${soon ? "" : `<span class="tag">${esc(g.tagline)}</span>`}</div>
         ${tagList(g.tags)}
-        <span class="invite">${soon ? esc(ui("soon")) : `${esc(ui("play"))} →`}</span>
-      </${soon ? "div" : "a"}>`;
+        ${soon ? `<span class="invite">${esc(ui("soon"))}</span>` : `<a class="invite" href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(ui("play"))} →</a>`}
+      </div>`;
     }).join("");
     $("#fun-title").innerHTML = funTitle();
     cards();
