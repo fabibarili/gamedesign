@@ -122,7 +122,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .sep{position:absolute;inset:0 0 auto;height:1px;background:#fff}
 .sq{display:flex;justify-content:center;align-items:center;gap:16%;background:#000;border-radius:14%}.sq i{width:14%;height:26%;background:#fff;border-radius:99px;animation:blink 2.6s infinite}
 .sep .sq{position:absolute;left:0;bottom:0;width:26px;height:26px;background:#fff;will-change:transform}.sep .sq i{background:#000}
-.btn{display:inline-flex;gap:.6em;background:#fff;color:#000;border-radius:99px;padding:13px 26px;font-size:17px;font-weight:500;margin-top:28px}
+.btn{display:inline-flex;gap:.6em;background:#fff;color:#000;border:2px solid #fff;border-radius:99px;padding:6.62px 17.39px;font-size:12.53px;font-weight:500;margin-top:28px}
 .btn i{font-style:normal;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .item:hover .btn i{transform:translateX(6px)}
 .banner{aspect-ratio:auto;height:auto}
@@ -139,11 +139,11 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .row:not(.on) .per,.row:not(.on) .r,.row:not(.on) .loc{transform:translateX(18px);opacity:.35}
 .row:focus-within .per,.row:focus-within .r,.row:focus-within .loc{opacity:1}
 .case-h h1{margin-top:20px}
-.back{display:inline-flex;gap:.5em;background:#000;color:#fff;border-radius:99px;padding:8px 18px;font-weight:500}.back i{font-style:normal;transition:transform .3s}.back:hover i{transform:translateX(-4px)}
+.back{display:inline-flex;gap:.5em;background:#000;color:#fff;border:2px solid #000;border-radius:99px;padding:6px 16px;font-weight:500}.back i{font-style:normal;transition:transform .3s}.back:hover i{transform:translateX(-4px)}
 
 .acts{align-items:center}.contact .ct{align-items:center}
-.pop{display:inline-flex;align-items:center;gap:.65em;background:#000;color:#fff;border:2px solid #000;border-radius:99px;padding:.6em 1.2em .6em 1em;font-size:17px;font-weight:500;letter-spacing:-.01em;animation:nudge 4.5s ease-in-out infinite;transition:background .25s,color .25s}
-.pop .b{width:17px;height:17px;background:#fff;animation:bounce .62s cubic-bezier(.3,0,.7,1) infinite alternate;animation-timing-function:cubic-bezier(.15,.6,.5,1)}
+.pop{display:inline-flex;align-items:center;gap:.65em;background:#000;color:#fff;border:2px solid #000;border-radius:99px;padding:.6em 1.2em .6em 1em;font-size:13.6px;font-weight:500;letter-spacing:-.01em;animation:nudge 4.5s ease-in-out infinite;transition:background .25s,color .25s}
+.pop .b{width:13.6px;height:13.6px;background:#fff;animation:bounce .62s cubic-bezier(.3,0,.7,1) infinite alternate;animation-timing-function:cubic-bezier(.15,.6,.5,1)}
 .pop .sq i{background:#000}.pop:hover{background:#fff;color:#000}.pop:hover .sq{background:#000}.pop:hover .sq i{background:#fff}
 @keyframes bounce{from{transform:translateY(5px) scale(1.15,.82)}18%{transform:translateY(3px)}to{transform:translateY(-9px)}}
 @keyframes nudge{0%,78%,to{transform:none}82%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}90%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}
@@ -196,5 +196,10 @@ html{scroll-behavior:smooth;scroll-padding-top:52px;-webkit-text-size-adjust:100
  .fg{grid-template-columns:repeat(6,1fr)}.fg .card{grid-column:span 2}.fg .card:nth-child(-n+2){grid-column:span 3}
  .fg .card:nth-child(n+3) .ttl{font-size:2.5cqw}
 }
-@container(max-width:759px){.mega span{animation-duration:.55s}.row .per,.row .r,.row .loc{transition-duration:.25s}.fold{transition-duration:.3s}.mani span{transition-duration:.2s}.card.live .run{animation-duration:8s}.about .acts{gap:14px}.about .pop{font-size:16px;padding-inline:.9em 1em}.contact .mail{flex-basis:100%}.contact .ct{gap:16px 24px}.item.live .over{clip-path:inset(0 0 100%)}.low{display:grid;gap:32px}.hero .who{font-size:21px}.contact h2{max-width:none}.funlink strong{font-size:17cqw}}
+@container(max-width:759px){.mega span{animation-duration:.55s}.row .per,.row .r,.row .loc{transition-duration:.25s}.fold{transition-duration:.3s}.mani span{transition-duration:.2s}.card.live .run{animation-duration:8s}.about .acts{gap:14px}.about .pop{font-size:12.8px;padding-inline:.9em 1em}.contact .mail{flex-basis:100%}.contact .ct{gap:16px 24px}.item.live .over{clip-path:inset(0 0 100%)}.low{display:grid;gap:32px}.hero .who{font-size:21px}.contact h2{max-width:none}.funlink strong{font-size:17cqw}}
+/* Padrão dos botões: ao passar o mouse ou focar pelo teclado, as cores invertem (branco vira preto e preto vira branco) */
+.btn,.invite,.back,.pop,.cta{transition:background .25s,color .25s,border-color .25s}
+.item:hover .btn,.item:focus-visible .btn,a.invite:hover,a.invite:focus-visible{background:#000;color:#fff;border-color:#fff}
+.back:hover,.back:focus-visible,.pop:hover,.pop:focus-visible,.cta:hover,.cta:focus-visible{background:#fff;color:#000;border-color:#000}
+.pop:focus-visible .sq{background:#000}.pop:focus-visible .sq i{background:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.card.live .one{visibility:visible;height:auto}.card.live .run{display:none}.fg .ttl .one{position:static;width:auto;height:auto;clip-path:none}.fg .ttl .run{display:none}}
