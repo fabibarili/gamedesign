@@ -24,7 +24,7 @@
       viewProject: "Ver projeto",
       contactTitle: "Qual experiência vamos criar?",
       photoOf: (n) => `Foto de ${n}`,
-      back: "Principal",
+      back: "Sobre",
       studio: "Estúdio", year: "Ano", role: "Papel", team: "Time", platform: "Plataforma", tools: "Ferramentas",
       video: "Vídeo", playVideo: "Assistir ao vídeo",
       notFound: "Projeto não encontrado",
@@ -50,7 +50,7 @@
       viewProject: "View project",
       contactTitle: "What experience will we create next?",
       photoOf: (n) => `Photo of ${n}`,
-      back: "Main",
+      back: "About",
       studio: "Studio", year: "Year", role: "Role", team: "Team", platform: "Platform", tools: "Tools",
       video: "Video", playVideo: "Play video",
       notFound: "Project not found",
@@ -571,6 +571,16 @@
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", () => { measure(); paceMarquees(); queue(); });
   // O conteúdo é montado por este script: posiciona de novo quem chega por um link como index.html#projetos
+  // Fontes e imagens que chegam depois mudam a altura do que vem antes, então repete até a página terminar de carregar,
+  // a menos que a pessoa já tenha rolado por conta própria.
   const target = location.hash && document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView({ behavior: "instant" });
+  if (target) {
+    let moved = false;
+    const go = () => { if (!moved) target.scrollIntoView({ behavior: "instant" }); };
+    ["wheel", "touchmove", "keydown"].forEach((ev) => addEventListener(ev, () => (moved = true), { once: true, passive: true }));
+    go();
+    requestAnimationFrame(go);
+    if (document.fonts) document.fonts.ready.then(go);
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+  }
 })();
