@@ -24,7 +24,7 @@
       viewProject: "Ver projeto",
       contactTitle: "Qual experiência vamos criar?",
       photoOf: (n) => `Foto de ${n}`,
-      back: "Voltar",
+      back: "Main",
       studio: "Estúdio", year: "Ano", role: "Papel", team: "Time", platform: "Plataforma", tools: "Ferramentas",
       video: "Vídeo", playVideo: "Assistir ao vídeo",
       notFound: "Projeto não encontrado",
@@ -50,7 +50,7 @@
       viewProject: "View project",
       contactTitle: "What experience will we create next?",
       photoOf: (n) => `Photo of ${n}`,
-      back: "Back",
+      back: "Main",
       studio: "Studio", year: "Year", role: "Role", team: "Team", platform: "Platform", tools: "Tools",
       video: "Video", playVideo: "Play video",
       notFound: "Project not found",
@@ -156,6 +156,14 @@
   const tagList = (tags) => `<div class="tags">${(tags || []).map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
   const bullets = (items) => items && items.length ? `<ul class="li">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   const marquee = (list) => list.concat(list, list, list).map((x) => `<i>${esc(x)}</i>`).join("");
+  // As faixas têm textos de tamanhos diferentes: a duração do CSS vale para a faixa de palavras-chave
+  // (MARQUEE_EM de meia-volta, em em) e as outras ganham duração proporcional, para andarem na mesma velocidade.
+  const MARQUEE_EM = 323;
+  const paceMarquees = () => $$(".strip div").forEach((d) => {
+    d.style.animationDuration = "";
+    const cs = getComputedStyle(d), em = d.scrollWidth / 2 / parseFloat(cs.fontSize);
+    if (em) d.style.animationDuration = `${(parseFloat(cs.animationDuration) * em / MARQUEE_EM).toFixed(2)}s`;
+  });
 
   // Título "Just for fun!" com a animação do quadrado (ver quest())
   const BULB = '<svg class="bulb" viewBox="0 0 40 48" aria-hidden="true"><path class="ray" d="M20 -8v-7M41 2l5-5M-1 2l-5-5M48 20h7M-8 20h-7"/><path class="gl" d="M14 33c0-6-7-8-7-17a13 13 0 0 1 26 0c0 9-7 11-7 17z"/><path d="M14 39h12M16 45h8"/></svg>';
@@ -310,8 +318,8 @@
       return `
       <${soon ? 'div aria-disabled="true"' : `a href="${esc(g.url || "#")}"${external ? ' target="_blank" rel="noopener"' : ""}`} class="card${soon ? " soon" : ""}">
         <div class="pic" style="background:${esc(g.color || "#000")}">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" />` : ""}</div>
-        <h3 class="ttl"><span class="one">${title}</span><span class="run" aria-hidden="true">${`<i>${title} •</i>`.repeat(8)}</span></h3>
-        <div class="meta">${soon ? "" : `<span class="tag">${esc(g.tagline)}</span>`}<span>${esc(g.madeWith)}</span></div>
+        <h3 class="ttl"><span class="one">${title}</span></h3>
+        <div class="meta">${soon ? "" : `<span class="tag">${esc(g.tagline)}</span>`}</div>
         ${tagList(g.tags)}
         <span class="invite">${soon ? esc(ui("soon")) : `${esc(ui("play"))} →`}</span>
       </${soon ? "div" : "a"}>`;
@@ -468,13 +476,15 @@
         b.style.width = `${fs * 0.21}px`;
         b.style.height = `${fs * 0.252}px`;
         b.style.left = `${P[at[i]].x - fs * 0.105}px`;
-        b.style.top = `${P[at[i]].y - fs * (i === 2 ? 0.33 : 0.5)}px`;
+        b.style.top = `${P[at[i]].y - fs * (i === 2 ? 0.292 : 0.5)}px`; // a do "!" fica um pouco mais baixa
       });
 
       // Tempos em segundos; em telas estreitas tudo é mais rápido, porque o caminho é menor.
-      const pace = R.width < 600 ? 0.4 : 0.8;
+      // Decide pela largura da página (não do título), para a animação ter a mesma velocidade na principal e na Just for fun.
+      const narrow = document.documentElement.clientWidth < 680;
+      const pace = narrow ? 0.4 : 0.8;
       const T0 = 0.4 * pace, HOP = 0.4 * pace, T1 = T0 + 0.4 * pace, T2 = T1 + HOP * last;
-      const JUMP = R.width < 600 ? 0.42 : 0.5, LEN = T2;
+      const JUMP = narrow ? 0.42 : 0.5, LEN = T2;
 
       const jump = (t) => {
         const k = ((t - T2) / JUMP) % 1, squash = k < 0.12 ? 1 - k / 0.12 : 0;
@@ -558,6 +568,7 @@
     if (PAGE === "home") renderHome();
     if (PAGE === "game") renderGame();
     if (PAGE === "fun") renderFun();
+    paceMarquees();
     measure();
     onScroll();
     pauseOffscreen();
@@ -575,7 +586,7 @@
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll(); }); } };
   addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", () => { measure(); queue(); });
+  addEventListener("resize", () => { measure(); paceMarquees(); queue(); });
   // O conteúdo é montado por este script: posiciona de novo quem chega por um link como index.html#projetos
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({ behavior: "instant" });
