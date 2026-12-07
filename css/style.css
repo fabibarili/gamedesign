@@ -64,7 +64,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .about .acts{margin-top:32px;display:flex;gap:24px;flex-wrap:wrap}
 
 .strip{overflow:hidden;border-block:1px solid var(--rule);padding-block:16px;white-space:nowrap;font-size:clamp(20px,2.2cqw,32px);font-weight:500;letter-spacing:-.02em}
-.strip div{display:inline-flex;animation:run 45s linear infinite}.strip i{font-style:normal;padding-right:1.6em}
+.strip div{display:inline-flex;animation:run 49.5s linear infinite}.strip i{font-style:normal;padding-right:1.6em}
 #keywords i,#ticker i{display:inline-flex;align-items:center;padding-right:0}#keywords i::after,#ticker i::after{content:"";width:.26em;height:.26em;border-radius:50%;background:currentColor;margin-inline:.8em;flex:none}
 .rows{border-top:1px solid var(--rule);margin-bottom:110px}
 .row{border-bottom:1px solid var(--rule)}
@@ -105,9 +105,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .cta{display:inline-flex;gap:.6em;align-items:center;background:#000;color:#fff;border:2px solid #000;border-radius:99px;padding:15px 30px;font-size:clamp(19px,1.8cqw,26px);font-weight:500;letter-spacing:-.02em;transition:background .25s,color .25s}
 .cta:hover{background:#fff;color:#000}
 /* Título dos jogos sempre passando; o texto parado fica só para leitores de tela */
-.fg .ttl{white-space:normal}.fg .ttl .one{overflow:visible}.fg .card.live .one{visibility:visible}
-.fg .pic img{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}.fg .card.live .pic img{transform:scale(1.04) rotate(-1.5deg)}
-.fg .card:nth-child(even).live .pic img{transform:scale(1.04) rotate(1.5deg)}
+.fg .ttl{white-space:normal}.fg .ttl .one{overflow:visible}.fg .card.live .one{visibility:visible;height:auto}
+.fg .pic img{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}.fg .card.live .pic img{transform:none}
+.fg .card.live .invite{animation:tap .9s ease-in-out infinite}@keyframes tap{0%,100%{transform:none}50%{transform:scale(1.07)}}
 .invite{display:inline-block;margin-top:18px;background:#fff;color:#000;border:2px solid #fff;border-radius:99px;padding:10px 26px;font-size:18px;font-weight:500}.soon .invite,.soon:hover .invite{background:none;color:#fff}
 .pics .cutout{animation:peek 3.6s ease-in-out infinite}@keyframes peek{0%,70%,to{transform:none}78%{transform:translateY(-18px) rotate(5deg)}86%{transform:rotate(-3deg)}}
 
@@ -185,14 +185,14 @@ html{scroll-behavior:smooth;scroll-padding-top:52px;-webkit-text-size-adjust:100
 @keyframes roll-y{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(var(--path)) rotate(var(--turn))}}
 @keyframes fill-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @container(min-width:760px){
- .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5cqw,80px);align-items:center;padding-block:72px}
+ .item{grid-template-columns:min(640px,48%) minmax(0,600px);justify-content:center;gap:clamp(32px,5cqw,80px);align-items:center;padding-block:72px}
  .mega{font-size:25.9cqw}.funh .quest strong{font-size:17.8cqw}
- .about{grid-template-columns:5fr 7fr;gap:64px;align-items:end;padding-block:110px}
+ .about{grid-template-columns:min(420px,40%) minmax(0,760px);justify-content:center;gap:64px;align-items:end;padding-block:110px}
  .row button{grid-template-columns:2.4fr 7fr 2.4fr 20px}.row .per{grid-column:1;grid-row:1}.row .r{grid-column:2;grid-row:1}.row .loc{grid-column:3;grid-row:1}.row b{grid-column:4}
  .row button:hover .r{transform:translateX(10px)}.fold>div{padding-left:20.3%}
  .funlink{grid-template-columns:1fr auto}.funlink img{width:min(15cqw,210px)}
  .sec{grid-template-columns:4fr 8fr}
- .funh .low{grid-template-columns:7fr 5fr;display:grid;gap:48px;align-items:end}.funh .pics{width:80%;justify-self:end}
+ .funh .low{grid-template-columns:minmax(0,646px) min(440px,40%);justify-content:center;display:grid;gap:48px;align-items:end}.funh .pics{width:100%}
  .fg{grid-template-columns:repeat(6,1fr)}.fg .card{grid-column:span 2}.fg .card:nth-child(-n+2){grid-column:span 3}
  .fg .card:nth-child(n+3) .ttl{font-size:2.5cqw}
 }

@@ -328,24 +328,7 @@
     cards();
     stopQuest();
     stopQuest = quest();
-    alignToTitle();
   }
-  // O bloco de texto e foto termina exatamente onde termina o "!" do título.
-  function alignToTitle() {
-    const low = $(".funh .low"), title = $(".funh .quest strong");
-    if (!low || !title) return;
-    const fit = () => {
-      low.style.width = "";
-      const end = title.getBoundingClientRect().right - low.getBoundingClientRect().left;
-      if (end > 0 && end < low.offsetWidth) low.style.width = `${end}px`;
-    };
-    fit();
-    // Reajusta quando a largura da seção muda (janela, fonte carregada, troca de idioma).
-    let w = 0;
-    new ResizeObserver(() => { const now = low.parentElement.offsetWidth; if (now !== w) { w = now; fit(); } }).observe(low.parentElement);
-    if (document.fonts) document.fonts.ready.then(fit);
-  }
-
   // ---------- Animações ----------
   // Com mouse, o card se anima ao passar por cima; no toque, ao cruzar o meio da tela.
   const touch = () => !matchMedia("(hover: hover)").matches;
