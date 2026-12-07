@@ -326,8 +326,44 @@
     }).join("");
     $("#fun-title").innerHTML = funTitle();
     cards();
+    funSeps();
     stopQuest();
     stopQuest = quest();
+  }
+
+  // Linhas entre os jogos da Just for fun. O quadradinho rola por cada linha conforme a página rola,
+  // como na página principal: rolando de volta, ele volta também (ver onScroll).
+  function funSeps() {
+    const box = $("#games");
+    if (!box) return;
+    const draw = () => {
+      $$(".fsep", box).forEach((e) => e.remove());
+      const B = box.getBoundingClientRect(), rows = [];
+      $$(".card", box).forEach((c) => {
+        const r = c.getBoundingClientRect(), row = rows.find((x) => Math.abs(x.top - r.top) < 2);
+        if (row) { row.cards.push(r); row.bottom = Math.max(row.bottom, r.bottom); } else rows.push({ top: r.top, bottom: r.bottom, cards: [r] });
+      });
+      const add = (cls, css) => {
+        const el = document.createElement("span");
+        el.className = `fsep ${cls}`;
+        el.setAttribute("aria-hidden", "true");
+        el.style.cssText = css;
+        el.innerHTML = '<b></b><span class="sq"><i></i><i></i></span>';
+        box.append(el);
+      };
+      rows.forEach((row, i) => {
+        if (i) add("h", `left:0;width:${B.width}px;top:${(rows[i - 1].bottom + row.top) / 2 - B.top}px`);
+        row.cards.slice(1).forEach((c, j) =>
+          add("v", `left:${(row.cards[j].right + c.left) / 2 - B.left}px;top:${row.top - B.top}px;height:${row.bottom - row.top}px`));
+      });
+      onScroll();
+    };
+    draw();
+    if (!box.dataset.seps && "ResizeObserver" in window) {
+      box.dataset.seps = "1";
+      let w = 0, h = 0;
+      new ResizeObserver(() => { if (box.offsetWidth !== w || box.offsetHeight !== h) { w = box.offsetWidth; h = box.offsetHeight; draw(); } }).observe(box);
+    }
   }
   // ---------- Animações ----------
   // Com mouse, o card se anima ao passar por cima; no toque, ao cruzar o meio da tela.
@@ -375,6 +411,13 @@
         sq.dataset.w = w;
         sq.style.transform = `translateX(${x}px) rotate(${roll(x, side)}deg)`;
       });
+    });
+    // Linhas entre os jogos da Just for fun, no mesmo ritmo das linhas entre os projetos
+    $$(".fsep").forEach((s) => {
+      const sq = s.lastElementChild, side = sq.offsetWidth, v = s.classList.contains("v");
+      const p = calm ? 0 : Math.max(0, Math.min(1, (vh * 0.95 - s.getBoundingClientRect().top) / (vh * 0.8)));
+      const len = (v ? s.offsetHeight : s.offsetWidth) - side, d = p * len;
+      write(() => { sq.style.transform = `translate${v ? "Y" : "X"}(${d}px) rotate(${roll(d, side)}deg)`; });
     });
     // Linha do tempo da experiência
     const tl = $(".tl");
