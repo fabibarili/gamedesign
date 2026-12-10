@@ -203,4 +203,4 @@ html{scroll-behavior:smooth;scroll-padding-top:52px;-webkit-text-size-adjust:100
 .back:hover,.back:focus-visible,.pop:hover,.pop:focus-visible,.cta:hover,.cta:focus-visible{background:#fff;color:#000;border-color:#000}
 .pop:focus-visible .sq{background:#000}.pop:focus-visible .sq i{background:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.card.live .one{visibility:visible;height:auto}.card.live .run{display:none}.fg .ttl .one{position:static;width:auto;height:auto;clip-path:none}.fg .ttl .run{display:none}}
-.about-link{margin-top:28px}
+.funh .acts{margin-top:28px;display:flex;gap:24px;flex-wrap:wrap}
